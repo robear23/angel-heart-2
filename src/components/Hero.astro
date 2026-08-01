@@ -221,11 +221,18 @@ const VIDEO_POSTER = '/media/hero-poster.avif';
      Bleeding to -50vw on both sides means the wash has no visible edge; it
      reads as the bottom of the hero being in shadow, which is what it is.
 
-     Only about half the contrast budget is spent here. The shader damps the
-     lamp over the same region (see heartbeat-hero.ts), which lowers the worst
-     case the wash has to cover from "lit cream paper" to "sepia", and that is
-     what lets these alphas stay in the 0.4s. Ink alone would need 0.75+, and at
-     0.75 the flash sheet stops existing below the headline.
+     Only about half the contrast budget is spent here. The shader damps every
+     light source over the same region (see the floor gate in heartbeat-hero.ts),
+     which lowers the worst case the wash has to cover from "lit cream paper" to
+     "sepia", and that is what lets these alphas stay in the 0.3s. Ink alone
+     would need 0.75+, and at 0.75 the flash sheet stops existing below the
+     headline.
+
+     It is strongest across the middle and eases off again towards the floor.
+     That is not a flourish: below the last line of copy the floor gate has
+     already put the light out, so ink down there buys no contrast and costs
+     artwork. Reading as light bouncing back off the floor is a happy accident
+     of doing the cheap thing.
 
      Flash hero only. The video was graded for its own scrim and does not need
      this — doubling them up would flatten it to black. */
@@ -238,9 +245,10 @@ const VIDEO_POSTER = '/media/hero-poster.avif';
     pointer-events: none;
     background: linear-gradient(
       to top,
-      rgba(11, 9, 8, 0.62) 0%,
-      rgba(11, 9, 8, 0.6) 58%,
-      rgba(11, 9, 8, 0.46) 84%,
+      rgba(11, 9, 8, 0.3) 0%,
+      rgba(11, 9, 8, 0.36) 34%,
+      rgba(11, 9, 8, 0.45) 64%,
+      rgba(11, 9, 8, 0.34) 84%,
       rgba(11, 9, 8, 0) 100%
     );
   }
@@ -364,12 +372,16 @@ const VIDEO_POSTER = '/media/hero-poster.avif';
    */
   const hero = document.querySelector<HTMLElement>('.hero[data-hero="flash"]');
   const canvas = hero?.querySelector<HTMLCanvasElement>('.hero__canvas');
+  // First line of the copy. Marks where the wash takes over and the lamp has to
+  // give up — the shader measures it rather than assuming a fraction.
+  const copyTop = hero?.querySelector<HTMLElement>('.hero__eyebrow');
   const texture = canvas?.dataset.texture;
   const aspect = Number(canvas?.dataset.aspect);
 
   if (
     hero &&
     canvas &&
+    copyTop &&
     texture &&
     aspect > 0 &&
     !window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -380,6 +392,7 @@ const VIDEO_POSTER = '/media/hero-poster.avif';
       src: texture,
       imageAspect: aspect,
       pointerTarget: hero,
+      copyTop,
       onReady: () => hero.classList.add('is-hero-live'),
     });
   }

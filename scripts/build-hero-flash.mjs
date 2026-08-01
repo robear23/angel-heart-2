@@ -60,15 +60,15 @@ const LAMP_CENTRE = { x: 0.5, y: 1 - 0.68 };
 /** Shader: `mix(0.55, 1.0, smoothstep(1.05, 0.30, distFromCentre))`. */
 const VIGNETTE_MAX = 0.45;
 
-/** Shader: `lamp *= mix(0.18, 1.0, smoothstep(0.16, 0.50, v_uv.y))` — the light
+/** Shader: `lamp *= mix(0.08, 1.0, smoothstep(0.42, 0.80, v_uv.y))` — the light
  *  is held out of the bottom of the frame, where the copy lives. Offsets below
  *  run top-down, which is the opposite of the shader's y. */
 const floorGateStops = [
   { offset: 0, opacity: 1 },
-  { offset: 0.5, opacity: 1 },
-  { offset: 0.67, opacity: 0.59 },
-  { offset: 0.84, opacity: 0.18 },
-  { offset: 1, opacity: 0.18 },
+  { offset: 0.2, opacity: 1 },
+  { offset: 0.39, opacity: 0.54 },
+  { offset: 0.58, opacity: 0.08 },
+  { offset: 1, opacity: 0.08 },
 ];
 
 /**

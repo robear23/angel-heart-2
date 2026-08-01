@@ -44,6 +44,17 @@ interface Options {
   imageAspect: number;
   /** Element the pointer is tracked against — normally the hero section. */
   pointerTarget: HTMLElement;
+  /**
+   * The topmost element the hero's copy wash protects.
+   *
+   * The lamp is faded out below this element's top edge (see the floor gate in
+   * the shader). Passed as an element rather than a fraction because the copy's
+   * share of the viewport is not a constant: it is roughly half of a tall
+   * monitor and three quarters of a short laptop, and it moves again when the
+   * webfonts land. Measuring it means the light stops exactly where the shade
+   * starts on every screen, with nothing to keep in sync by hand.
+   */
+  copyTop: HTMLElement;
   /** Fired once, after the first frame has actually painted. */
   onReady?: () => void;
 }
@@ -99,6 +110,7 @@ uniform float u_time;          // seconds since start
 uniform float u_beat;          // cardiac envelope, 0..1
 uniform float u_phase;         // position within the current beat, 0..1
 uniform float u_energy;        // pointer speed, 0..1
+uniform float u_floor;         // v_uv.y of the top of the copy, measured
 
 // Straight from tokens.css. Named here rather than passed in because they are
 // brand constants, not state — if these change the palette has changed.
@@ -191,18 +203,28 @@ void main() {
   );
 
   // ---- Lamp --------------------------------------------------------------
-  float lamp = pow(smoothstep(lampRadius, 0.0, dist), 1.7);
-
-  // The copy occupies the bottom of the frame, and the lamp is not allowed to
-  // follow the pointer down into it. This is a composition rule, not a hack:
-  // the light lives in the upper frame the way a shop's window light does.
   //
-  // It is also the cheaper half of the contrast guarantee. Damping the light
-  // costs a stop down there; covering the same brightness with ink costs the
-  // artwork entirely, and a black band across the bottom third of the hero is
-  // exactly what that looked like. See the wash in Hero.astro for the other
-  // half — the two are tuned together and neither works alone.
-  lamp *= mix(0.15, 1.0, smoothstep(0.40, 0.76, v_uv.y));
+  // No light is allowed to follow the pointer down into the copy. This is a
+  // composition rule, not a hack: the light lives in the upper frame the way a
+  // shop's window light does.
+  //
+  // It is also the cheaper half of the contrast guarantee, and the reason the
+  // wash in Hero.astro can stay in the 0.4s. Ink alone would need to reach 0.6+
+  // to cover lit cream paper, and at 0.6 the flash sheet stops existing below
+  // the headline — a black band across the bottom third of the hero, which is
+  // exactly what it looked like. Damping the light costs a stop down there and
+  // keeps the artwork. The two are tuned together; neither works alone.
+  //
+  // u_floor is measured from the DOM, so the fade lands on the copy's real top
+  // edge rather than on a fraction that happens to be right at 1440x900.
+  //
+  // EVERY emitter goes through this gate. The ring in particular: it is a
+  // travelling highlight that leaves the cursor and crosses the whole hero, so
+  // an ungated one sweeps a bar of lit cream paper straight through the copy
+  // once a second. Measured at 3.1:1 behind the eyebrow before it was gated.
+  float floorGate = mix(0.08, 1.0, smoothstep(u_floor - 0.02, u_floor + 0.34, v_uv.y));
+  float lamp = pow(smoothstep(lampRadius, 0.0, dist), 1.7) * floorGate;
+  float wave = ring * floorGate;
 
   float lum = dot(col, vec3(0.299, 0.587, 0.114));
 
@@ -218,7 +240,7 @@ void main() {
   // Under the lamp the artwork is nearly itself. It has to be: a half-blend
   // reads as fog on glass, not as light falling on paper. The beat opens the
   // last of it, and the passing pulse ring lights its own path.
-  float lift = clamp(lamp * (0.80 + 0.18 * u_beat) + ring * 0.40, 0.0, 1.0);
+  float lift = clamp(lamp * (0.80 + 0.18 * u_beat) + wave * 0.40, 0.0, 1.0);
   vec3 base = mix(unlit, col, lift);
 
   // ---- Flare -------------------------------------------------------------
@@ -233,7 +255,7 @@ void main() {
   base += SACRED * redness * u_beat * (0.10 + 0.75 * lamp);
 
   base += EMBER * lamp * u_beat * 0.06;
-  base += EMBER * ring * 0.08;
+  base += EMBER * wave * 0.08;
 
   // The lit centre already sits at cream, which is near the top of the range,
   // and everything above adds to it. Without a shoulder the systole clips into
@@ -357,7 +379,7 @@ function link(gl: WebGL2RenderingContext): WebGLProgram | null {
 const NOOP = () => {};
 
 export function initHeartbeatHero(canvas: HTMLCanvasElement, options: Options): () => void {
-  const { src, imageAspect, pointerTarget, onReady } = options;
+  const { src, imageAspect, pointerTarget, copyTop, onReady } = options;
 
   const gl = canvas.getContext('webgl2', {
     alpha: false,
@@ -397,6 +419,7 @@ export function initHeartbeatHero(canvas: HTMLCanvasElement, options: Options): 
     beat: uniform('u_beat'),
     phase: uniform('u_phase'),
     energy: uniform('u_energy'),
+    floor: uniform('u_floor'),
   };
 
   // ---- Textures ----------------------------------------------------------
@@ -455,6 +478,17 @@ export function initHeartbeatHero(canvas: HTMLCanvasElement, options: Options): 
   let width = 0;
   let height = 0;
 
+  /**
+   * Where the copy starts, as a v_uv.y (0 at the bottom of the hero, 1 at the
+   * top). Read from layout rather than assumed — see the `copyTop` option.
+   */
+  const measureFloor = () => {
+    const hero = pointerTarget.getBoundingClientRect();
+    if (hero.height === 0) return;
+    const top = copyTop.getBoundingClientRect().top - hero.top;
+    gl.uniform1f(uniforms.floor, 1 - Math.min(Math.max(top / hero.height, 0), 1));
+  };
+
   const resize = () => {
     const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
     const w = Math.max(1, Math.round(canvas.clientWidth * ratio));
@@ -467,7 +501,13 @@ export function initHeartbeatHero(canvas: HTMLCanvasElement, options: Options): 
     canvas.height = h;
     gl.viewport(0, 0, w, h);
     gl.uniform2f(uniforms.resolution, w, h);
+    measureFloor();
   };
+
+  // The hero can keep its size while the copy inside it reflows — a webfont
+  // landing is the common case, and it moves the eyebrow by a good 20px.
+  const copyObserver = new ResizeObserver(measureFloor);
+  copyObserver.observe(copyTop);
 
   // ---- Pointer -----------------------------------------------------------
 
@@ -606,6 +646,7 @@ export function initHeartbeatHero(canvas: HTMLCanvasElement, options: Options): 
     disposed = true;
     stop();
     observer.disconnect();
+    copyObserver.disconnect();
     document.removeEventListener('visibilitychange', onVisibility);
     pointerTarget.removeEventListener('pointermove', onPointerMove);
     gl.deleteTexture(flashTexture);
