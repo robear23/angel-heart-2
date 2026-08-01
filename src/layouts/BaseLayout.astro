@@ -1,0 +1,256 @@
+---
+import '../styles/global.css';
+import { SITE_URL, BUSINESS } from '../config';
+import { buildLocalBusinessSchema } from '../lib/schema';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Path only, e.g. "/aftercare". Combined with SITE_URL for the canonical. */
+  path?: string;
+  /** The JSON-LD belongs on the homepage; sub-pages omit it. */
+  includeSchema?: boolean;
+  /** True only where a dark hero sits behind the nav. */
+  transparentNav?: boolean;
+}
+
+const {
+  title,
+  description,
+  path = '/',
+  includeSchema = false,
+  transparentNav = false,
+} = Astro.props;
+
+const canonical = new URL(path, SITE_URL).href;
+const ogImage = new URL('/media/og-image.png', SITE_URL).href;
+const schema = includeSchema ? buildLocalBusinessSchema() : null;
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    {/*
+      Motion gate. The pre-reveal hidden state in motion.css is scoped to `.js`, and
+      this is the only thing that ever adds it. Two consequences, both deliberate:
+        - JavaScript off  -> the class never lands, nothing is ever hidden.
+        - Inline and first -> the class is present before the first paint, so the
+          reveal cannot flash its final state and then re-hide.
+    */}
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+
+    <meta name="theme-color" content="#0B0908" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:site_name" content={BUSINESS.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content={`${BUSINESS.name} — Rotherham's longest-serving tattoo studio`}
+    />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- Fonts. preconnect first so the CSS request opens on a warm connection. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..900&family=Archivo:wght@400..700&family=Overpass+Mono:wght@300;400&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    {
+      schema && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(schema)}
+        />
+      )
+    }
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Nav transparent={transparentNav} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      /**
+       * Scroll reveal.
+       *
+       * The whole system is two attributes:
+       *
+       *   data-reveal="up|left|right|scale|rule|fade"
+       *       This element fades and moves into place when it reaches the viewport.
+       *
+       *   data-reveal-group
+       *       A container. Its direct [data-reveal] children are numbered, and the
+       *       whole cluster cascades together when the container is reached, rather
+       *       than each child firing separately as it scrapes the fold.
+       *
+       * --reveal-i is a custom property, so it inherits: a [data-reveal] nested
+       * inside a numbered child picks up that child's place in the cascade for free.
+       *
+       * Everything reveals once and is then unobserved. Re-animating on the way back
+       * up is a well-known way to make a page feel restless.
+       */
+      const GROUP = '[data-reveal-group]';
+      const ITEM = '[data-reveal]';
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /**
+       * Counts a stat up to the value already sitting in the HTML.
+       *
+       * The real figure is what ships in the markup — this only ever replays the
+       * last stretch of it, so search engines and no-JS readers see the true number
+       * and nothing is invented at runtime.
+       */
+      const countUp = (el: HTMLElement) => {
+        if (reduced || el.dataset.counted === 'true') return;
+        // A background tab produces no animation frames. Starting anyway would
+        // leave the figure reading "0%" until the tab is looked at again.
+        if (document.hidden) return;
+
+        const final = (el.textContent ?? '').trim();
+        // Splits "98%" / "224" / "35+" / "2.2K" into prefix, number, suffix.
+        const parts = /^(\D*)(\d+(?:\.\d+)?)(.*)$/.exec(final);
+        if (!parts) return;
+
+        el.dataset.counted = 'true';
+
+        const [, prefix = '', digits = '0', suffix = ''] = parts;
+        const target = Number(digits);
+        const decimals = digits.includes('.') ? digits.split('.')[1]!.length : 0;
+        const DURATION = 1100;
+        let started: number | null = null;
+
+        const frame = (now: number) => {
+          // The clock starts on the first frame that actually runs, and the
+          // element is not zeroed before then. If frames never come, the true
+          // figure that shipped in the HTML is simply left standing.
+          if (started === null) started = now;
+
+          const t = Math.min((now - started) / DURATION, 1);
+          const eased = 1 - Math.pow(1 - t, 3); // matches --ease-signature
+
+          if (t < 1) {
+            el.textContent = `${prefix}${(target * eased).toFixed(decimals)}${suffix}`;
+            requestAnimationFrame(frame);
+          } else {
+            // Land on the authored string, never on a re-formatted approximation.
+            el.textContent = final;
+          }
+        };
+
+        requestAnimationFrame(frame);
+      };
+
+      const reveal = (el: Element) => {
+        el.classList.add('is-revealed');
+        if (el instanceof HTMLElement && el.dataset.countup !== undefined) countUp(el);
+        el.querySelectorAll<HTMLElement>('[data-countup]').forEach(countUp);
+      };
+
+      const revealTarget = (target: Element) => {
+        if (!target.matches(GROUP)) {
+          reveal(target);
+          return;
+        }
+
+        if (target.matches(ITEM)) reveal(target);
+
+        target.querySelectorAll(ITEM).forEach((el) => {
+          // Items owned by a *nested* group are left alone — that group is
+          // observed in its own right, which is what lets a tall section (the
+          // booking form, say) cascade section by section instead of firing the
+          // whole thing the moment its top edge appears.
+          if (el.closest(GROUP) === target) reveal(el);
+        });
+      };
+
+      // Number each group's direct children so the cascade reads left-to-right,
+      // top-to-bottom. An author-set --reveal-i always wins.
+      document.querySelectorAll<HTMLElement>(GROUP).forEach((group) => {
+        group
+          .querySelectorAll<HTMLElement>(':scope > [data-reveal]')
+          .forEach((child, index) => {
+            if (!child.style.getPropertyValue('--reveal-i')) {
+              child.style.setProperty('--reveal-i', String(index));
+            }
+          });
+      });
+
+      const targets = [
+        ...document.querySelectorAll(GROUP),
+        // Standalone items only — grouped ones are driven by their container.
+        // closest() matches self, so a group is never collected twice.
+        ...Array.from(document.querySelectorAll(ITEM)).filter(
+          (el) => el.closest(GROUP) === null,
+        ),
+      ];
+
+      if (reduced || !('IntersectionObserver' in window)) {
+        // Nothing was ever hidden in these cases; this is belt and braces so that
+        // a stale .is-revealed assumption can never strand content.
+        targets.forEach(revealTarget);
+      } else {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              revealTarget(entry.target);
+              observer.unobserve(entry.target);
+            }
+          },
+          {
+            // A sliver is enough. Two deliberate non-choices here:
+            //
+            // No negative bottom rootMargin. Shrinking the root from the bottom
+            // looks tidier — nothing reveals while it is only just peeking over
+            // the fold — but it makes the last element on the page unreachable:
+            // once scrolled fully to the bottom there is no further scroll to
+            // push it out of the dead strip, so it stays at opacity 0 forever.
+            // Caught the footer's copyright row doing exactly that.
+            //
+            // No high threshold either — a section taller than the viewport can
+            // never reach one.
+            threshold: 0.01,
+          },
+        );
+
+        targets.forEach((target) => observer.observe(target));
+      }
+    </script>
+  </body>
+</html>

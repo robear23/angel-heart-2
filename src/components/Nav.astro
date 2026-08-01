@@ -1,0 +1,411 @@
+---
+import { BUSINESS, NAV_LINKS } from '../config';
+
+interface Props {
+  /** Homepage sits over the hero and starts transparent; sub-pages start solid. */
+  transparent?: boolean;
+}
+
+const { transparent = false } = Astro.props;
+
+// Anchor links only resolve on the homepage — prefix them elsewhere.
+const isHome = Astro.url.pathname === '/';
+const linkHref = (hash: string) => (isHome ? hash : `/${hash}`);
+---
+
+<header
+  id="site-nav"
+  class:list={['site-nav', { 'site-nav--transparent': transparent }]}
+  data-transparent={transparent ? 'true' : 'false'}
+>
+  <div class="container-page site-nav__inner">
+    <a class="site-nav__wordmark" href={isHome ? '#top' : '/'} aria-label={BUSINESS.name}>
+      <span class="site-nav__wordmark-primary">{BUSINESS.wordmark.primary}</span>
+      <span class="site-nav__wordmark-secondary">{BUSINESS.wordmark.secondary}</span>
+    </a>
+
+    <nav class="site-nav__links" aria-label="Primary">
+      {
+        NAV_LINKS.map((link) => (
+          <a class="site-nav__link" href={linkHref(link.href)}>
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="site-nav__actions">
+      {/* No phone number here by request. It stays one tap away in the mobile
+          overlay below, the Visit section and the footer. */}
+      <a class="btn btn-primary site-nav__book" href={linkHref('#book')}>Book</a>
+
+      <button
+        type="button"
+        class="site-nav__trigger"
+        id="nav-trigger"
+        aria-expanded="false"
+        aria-controls="nav-overlay"
+      >
+        Menu
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Full-screen mobile overlay -->
+<div class="nav-overlay" id="nav-overlay" hidden>
+  <div class="nav-overlay__inner container-page">
+    <div class="nav-overlay__head">
+      <span class="site-nav__wordmark">
+        <span class="site-nav__wordmark-primary">{BUSINESS.wordmark.primary}</span>
+        <span class="site-nav__wordmark-secondary">{BUSINESS.wordmark.secondary}</span>
+      </span>
+      <button type="button" class="site-nav__trigger" id="nav-close">Close</button>
+    </div>
+
+    <nav class="nav-overlay__links" aria-label="Primary, mobile">
+      {
+        NAV_LINKS.map((link) => (
+          <a class="nav-overlay__link" href={linkHref(link.href)}>
+            {link.label}
+          </a>
+        ))
+      }
+      <a class="nav-overlay__link" href={linkHref('#book')}>Book</a>
+    </nav>
+
+    <div class="nav-overlay__foot">
+      <a class="nav-overlay__phone" href={`tel:${BUSINESS.phoneHref}`}>
+        {BUSINESS.phoneDisplay}
+      </a>
+      <p class="eyebrow nav-overlay__meta">Free parking &middot; Walk-ins welcome</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .site-nav {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 50;
+    background-color: var(--color-ink-900);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-gold) 55%, transparent);
+    color: var(--color-bone);
+    /* Opacity only — no layout property is animated. */
+    transition: background-color var(--duration-normal) var(--ease-out);
+    /* Drops in ahead of the hero cascade. `both` matters: under reduced motion
+       the global rule collapses this to 0.01ms, and without a fill mode the bar
+       would flash at translateY(-100%) before settling. */
+    animation: nav-drop 600ms var(--ease-out) both;
+  }
+
+  @keyframes nav-drop {
+    from {
+      transform: translate3d(0, -100%, 0);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  /* Transparent over the hero; the scroll handler removes this past 80vh. */
+  .site-nav--transparent {
+    background-color: transparent;
+    border-bottom-color: transparent;
+  }
+
+  .site-nav__inner {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    min-height: 4.5rem;
+  }
+
+  /* Two-line lockup. The full name is 35 characters — at the old 1.375rem it would
+     either collide with the links or force the bar taller, so it stacks instead and
+     the second line drops to the system's micro scale. Both lines stay nowrap: the
+     break is authored, never left to the browser. */
+  .site-nav__wordmark {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    color: var(--color-bone);
+    text-decoration: none;
+  }
+
+  .site-nav__wordmark-primary {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.125rem;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  /* Mono uppercase at micro — the same eyebrow voice used everywhere else, so the
+     lockup reads as one designed mark rather than a wrapped sentence. */
+  .site-nav__wordmark-secondary {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    line-height: 1.2;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-gold);
+    white-space: nowrap;
+  }
+
+  .site-nav__links {
+    display: none;
+    margin-inline-start: auto;
+    gap: 1.75rem;
+  }
+
+  .site-nav__link {
+    position: relative;
+    font-size: var(--text-small);
+    color: var(--color-bone);
+    text-decoration: none;
+    padding-block: 0.35rem;
+  }
+
+  .site-nav__link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background-color: var(--color-ember);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--duration-normal) var(--ease-out);
+  }
+
+  .site-nav__link:hover::after,
+  .site-nav__link:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  .site-nav__actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-inline-start: auto;
+  }
+
+  .site-nav__book {
+    display: none;
+    min-height: 2.75rem;
+    padding: 0.6rem 1.25rem;
+  }
+
+  .site-nav__trigger {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-bone);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    min-height: 2.75rem;
+    padding-inline: 0.25rem;
+  }
+
+  @media (min-width: 1024px) {
+    .site-nav__wordmark-primary {
+      font-size: 1.25rem;
+    }
+
+    .site-nav__links {
+      display: flex;
+    }
+
+    .site-nav__actions {
+      margin-inline-start: 0;
+    }
+
+    .site-nav__book {
+      display: inline-flex;
+    }
+
+    .site-nav__trigger {
+      display: none;
+    }
+  }
+
+  /* ---- Overlay ---------------------------------------------------------- */
+
+  .nav-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background-color: var(--color-ink-900);
+    color: var(--color-bone);
+    overflow-y: auto;
+    /* Going from display:none to displayed starts a CSS animation from the top,
+       so opening the overlay replays these without any JS involvement. */
+    animation: overlay-in var(--duration-fast) var(--ease-out) both;
+  }
+
+  .nav-overlay[hidden] {
+    display: none;
+  }
+
+  .nav-overlay__inner {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    padding-block: 0;
+  }
+
+  .nav-overlay__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 4.5rem;
+  }
+
+  .nav-overlay__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-block: auto;
+    padding-block: 2rem;
+  }
+
+  .nav-overlay__link {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(2rem, 9vw, 3rem);
+    letter-spacing: -0.02em;
+    color: var(--color-bone);
+    text-decoration: none;
+    padding-block: 0.35rem;
+    animation: overlay-link-in 450ms var(--ease-out) both;
+    /* Stagger without a class per item: nth-child drives the delay directly. */
+    animation-delay: calc(var(--link-i, 0) * 55ms + 60ms);
+  }
+
+  .nav-overlay__link:nth-child(1) { --link-i: 0; }
+  .nav-overlay__link:nth-child(2) { --link-i: 1; }
+  .nav-overlay__link:nth-child(3) { --link-i: 2; }
+  .nav-overlay__link:nth-child(4) { --link-i: 3; }
+  .nav-overlay__link:nth-child(5) { --link-i: 4; }
+  .nav-overlay__link:nth-child(6) { --link-i: 5; }
+
+  .nav-overlay__link:hover,
+  .nav-overlay__link:focus-visible {
+    color: var(--color-ember);
+  }
+
+  .nav-overlay__foot {
+    padding-block: 2rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-gold) 55%, transparent);
+  }
+
+  .nav-overlay__phone {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    letter-spacing: 0.04em;
+    color: var(--color-ember);
+    text-decoration: none;
+    min-height: 2.75rem;
+  }
+
+  .nav-overlay__meta {
+    color: var(--color-clay);
+    margin-top: 0.5rem;
+  }
+</style>
+
+<script>
+  // --- Solid nav past 80vh -------------------------------------------------
+  const nav = document.getElementById('site-nav');
+
+  if (nav && nav.dataset.transparent === 'true') {
+    let ticking = false;
+
+    const sync = () => {
+      const past = window.scrollY > window.innerHeight * 0.8;
+      nav.classList.toggle('site-nav--transparent', !past);
+      ticking = false;
+    };
+
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(sync);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    sync();
+  }
+
+  // --- Mobile overlay: focus trap, Esc to close, focus restored ------------
+  const trigger = document.getElementById('nav-trigger');
+  const closeBtn = document.getElementById('nav-close');
+  const overlay = document.getElementById('nav-overlay');
+
+  if (trigger && closeBtn && overlay) {
+    const FOCUSABLE = 'a[href], button:not([disabled])';
+    let lastFocused: HTMLElement | null = null;
+
+    const open = () => {
+      lastFocused = document.activeElement as HTMLElement;
+      overlay.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+      closeBtn.focus();
+      document.addEventListener('keydown', onKeydown);
+    };
+
+    const close = () => {
+      overlay.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', onKeydown);
+      // Focus goes back to what opened the overlay, not to the top of the page.
+      lastFocused?.focus();
+    };
+
+    function onKeydown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+
+      const items = Array.from(
+        overlay!.querySelectorAll<HTMLElement>(FOCUSABLE),
+      ).filter((el) => el.offsetParent !== null);
+
+      if (items.length === 0) return;
+
+      const first = items[0]!;
+      const last = items[items.length - 1]!;
+      const active = document.activeElement;
+
+      if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    trigger.addEventListener('click', open);
+    closeBtn.addEventListener('click', close);
+
+    // Following a link should dismiss the overlay.
+    overlay.querySelectorAll('a[href]').forEach((link) => {
+      link.addEventListener('click', close);
+    });
+  }
+</script>

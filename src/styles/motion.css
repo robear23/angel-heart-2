@@ -1,0 +1,196 @@
+/**
+ * Angel Heart — motion layer.
+ *
+ * Two things live here:
+ *   1. The scroll-reveal primitives every section uses (`data-reveal`).
+ *   2. Shared keyframes that components reference from their own scoped styles.
+ *
+ * MOTION LAW — transform and opacity only. Nothing in this file animates a paint
+ * or layout property, so every transition stays on the compositor. No shadows, no
+ * bounce easing: everything uses --ease-signature (an ease-out cubic), because the
+ * brand reads as *settling into place*, not as *performing*.
+ *
+ * NO-JS CONTRACT — the pre-reveal hidden state is scoped to `.js`, a class added by
+ * an inline script in <head> (see BaseLayout.astro). With JavaScript off the class
+ * never lands, so nothing is ever hidden and the page reads exactly as it does now.
+ *
+ * REDUCED-MOTION CONTRACT — the whole reveal block sits inside
+ * `prefers-reduced-motion: no-preference`. Users who ask for less motion are not
+ * merely given a faster animation; they are never opted into the hidden state at
+ * all, which also means a broken script can never leave them with a blank page.
+ */
+
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Every variant except "rule" fades as well as moves.
+       "rule" is excluded on purpose — see the note further down. */
+    .js [data-reveal]:not([data-reveal='rule']) {
+      opacity: 0;
+      transition:
+        opacity var(--duration-reveal) var(--ease-out),
+        transform var(--duration-reveal) var(--ease-out);
+      /* Stagger is capped at 8 steps — a 12-item grid must not make the last
+         tile wait a second and a half to appear. */
+      transition-delay: calc(min(var(--reveal-i, 0), 8) * var(--reveal-stagger));
+    }
+
+    .js [data-reveal]:not([data-reveal='rule']).is-revealed {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Default and explicit "up": the workhorse. */
+    .js [data-reveal=''],
+    .js [data-reveal='up'] {
+      transform: translate3d(0, var(--reveal-shift), 0);
+    }
+
+    .js [data-reveal='left'] {
+      transform: translate3d(calc(var(--reveal-shift) * -1), 0, 0);
+    }
+
+    .js [data-reveal='right'] {
+      transform: translate3d(var(--reveal-shift), 0, 0);
+    }
+
+    /* Horizontal reveals collapse to the vertical one in a single column.
+       Two reasons, and the second is a bug rather than a preference:
+
+       There is nothing to converge — stacked blocks are all full width, so a
+       sideways entrance reads as a wobble.
+
+       And --reveal-shift (28px) is wider than the mobile page gutter (24px), so
+       a right-shifted full-width block pushes the document 4px past the viewport
+       and the whole page gains a horizontal scroll. Measured at 360 and 375; the
+       two-column widths were never affected. */
+    @media (max-width: 899px) {
+      .js [data-reveal='left'],
+      .js [data-reveal='right'] {
+        transform: translate3d(0, var(--reveal-shift), 0);
+      }
+    }
+
+    /* For images and media panels — a touch of scale reads as focus pulling in. */
+    .js [data-reveal='scale'] {
+      transform: scale(0.97);
+    }
+
+    /* fade = opacity only. Used where a transform would fight a sticky position. */
+    .js [data-reveal='fade'] {
+      transform: none;
+    }
+
+    /* ---- Rules draw themselves in, and never touch opacity ----------------
+       A rule is legible from its first pixel, so scaleX alone is the whole
+       effect. Keeping opacity out of it is also a correctness fix: .hairline
+       ships at opacity 0.55 by design, and a shared `.is-revealed { opacity: 1 }`
+       would quietly promote every revealed hairline to full strength — visible
+       as a gold rule that is subtly darker under reduced motion than with it. */
+    .js [data-reveal='rule'] {
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform var(--duration-reveal) var(--ease-out);
+      transition-delay: calc(min(var(--reveal-i, 0), 8) * var(--reveal-stagger));
+    }
+
+    .js [data-reveal='rule'].is-revealed {
+      transform: none;
+    }
+  }
+}
+
+/* ==========================================================================
+   Shared keyframes
+
+   Global by name so scoped component styles can reference them. Every one of
+   these is transform/opacity only.
+   ========================================================================== */
+
+/* Gallery tiles re-entering after a filter change. */
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.75rem, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* <details> answer bodies. Height is not animated — that is a layout property,
+   and native <details> has no animatable height without JS. The content itself
+   arriving is enough to read as an accordion. */
+@keyframes answer-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -0.4rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Full-screen mobile nav. */
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes overlay-link-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.25rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Lightbox. */
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lightbox-figure-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Hero: an extremely slow push in. 28 seconds and 4% of scale — at that rate it
+   is felt rather than seen, which is the point. */
+@keyframes hero-drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.04);
+  }
+}
+
+/* Hero scroll cue: an ember segment travelling down a gold hairline. */
+@keyframes cue-travel {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(400%);
+  }
+}

@@ -1,0 +1,195 @@
+/* ============================================================
+   Design Identity — La Tatuajería
+   Source: https://latatuajeria.com/
+   Extracted: 2026-07-30
+   Aesthetic: Bold (brutalist editorial)
+   Platform: WordPress + Neve + Elementor Pro
+   Award: Awwwards Honorable Mention 2025 (avg 8.26) — Dominiozero
+   ============================================================ */
+
+/* Overpass Mono is the only freely available face of the three. */
+@import url("https://fonts.googleapis.com/css?family=Overpass+Mono:300,400,500&display=swap");
+
+/* Great Warrior — self-hosted display script (the red logotype face) */
+@font-face {
+  font-family: 'Great Warrior';
+  font-style: normal;
+  font-weight: normal;
+  font-display: auto;
+  src: url('/fonts/greatwarrior-webfont.woff2') format('woff2'),
+       url('/fonts/greatwarrior-webfont.woff')  format('woff');
+}
+@font-face {
+  font-family: 'Great Warrior';
+  font-style: italic;
+  font-weight: normal;
+  font-display: auto;
+  src: url('/fonts/greatwarrior-italic-webfont.woff2') format('woff2'),
+       url('/fonts/greatwarrior-italic-webfont.woff')  format('woff');
+}
+
+:root {
+
+  /* ── Colors: Brand — exactly three, no more ─────────────── */
+  --color-primary:       #F70806; /* blood red — TYPE AND HOVER ONLY, never a fill */
+  --color-primary-dark:  #C40604; /* inferred */
+  --color-primary-light: #FF4A48; /* inferred */
+  --color-secondary:     #FFFFFF; /* white display type carries the layout */
+  --color-accent:        #FFBC7D; /* page-transition wipe */
+
+  /* ── Colors: Neutral Scale ──────────────────────────────── */
+  --color-neutral-50:  #F8F8F8;
+  --color-neutral-100: #EDEDED; /* inferred */
+  --color-neutral-200: #D4D4D4; /* inferred */
+  --color-neutral-300: #A9A9A9; /* inferred */
+  --color-neutral-400: #69727D;
+  --color-neutral-500: #54595F;
+  --color-neutral-600: #3A3D42; /* inferred */
+  --color-neutral-700: #2C2C2C;
+  --color-neutral-800: #1F2124;
+  --color-neutral-900: #0D1821; /* blue-black, NOT the page background */
+
+  /* ── Colors: Semantic — all four extracted ──────────────── */
+  --color-success: #5CB85C;
+  --color-warning: #F0AD4E;
+  --color-error:   #D9534F;
+  --color-info:    #5BC0DE;
+
+  /* ── Colors: Surface ────────────────────────────────────── */
+  --color-surface:         #000000; /* true black page ground */
+  --color-surface-raised:  #0D1821; /* blue-black panels */
+  --color-surface-light:   #F8F8F8; /* hard-cut light sections */
+  --color-surface-overlay: #000000; /* fullscreen MENU */
+
+  /* ── Typography: Font Families ──────────────────────────── */
+  --font-heading: 'BDO-Grotesk-Medium', Archivo, Arial, Helvetica, sans-serif;
+  --font-script:  'Great Warrior', cursive;
+  --font-body:    'Overpass Mono', ui-monospace, monospace;
+  --font-mono:    'Overpass Mono', ui-monospace, monospace; /* the mono IS the body face */
+
+  /* ── Typography: Font Sizes ─────────────────────────────── */
+  --text-xs:     0.75rem;    /* 12px — micro-labels */
+  --text-sm:     0.875rem;   /* 14px */
+  --text-base:   1rem;       /* 16px */
+  --text-lg:     1.25rem;    /* 20px */
+  --text-xl:     1.5rem;     /* 24px — H3 */
+  --text-2xl:    2.125rem;   /* 34px — H2 tablet */
+  --text-3xl:    2.875rem;   /* 46px — H2 desktop */
+  --text-4xl:    4.375rem;   /* 70px — H1 tablet */
+  --text-5xl:    6.5rem;     /* 104px — H2 hero */
+  --text-6xl:    9.375rem;   /* 150px — H1 display, the signature */
+  --text-script: 5.3125rem;  /* 85px — Great Warrior logotype */
+
+  /* ── Typography: Font Weights ───────────────────────────── */
+  --font-light:    300;
+  --font-normal:   400;
+  --font-medium:   500;  /* BDO Grotesk Medium — all display type */
+  --font-semibold: 600;
+  --font-bold:     700;
+
+  /* ── Typography: Line Heights ───────────────────────────── */
+  --leading-display: 1.0;   /* 150px H1 — type nearly collides */
+  --leading-tight:   1.06;  /* 104px at 110px */
+  --leading-snug:    1.25;
+  --leading-normal:  1.5;
+  --leading-relaxed: 1.6;
+
+  /* ── Typography: Letter Spacing ─────────────────────────── */
+  --tracking-tight:  -0.02em;
+  --tracking-snug:   -0.01em;
+  --tracking-normal: 0.3px;
+  --tracking-wide:   0.35px;
+  --tracking-wider:  0.7px;
+
+  /* ── Spacing ────────────────────────────────────────────── */
+  /* NOTE: Elementor widget spacing is zeroed (--widgets-spacing: 0px 0px).
+     Sections butt together; all rhythm is authored per-section. */
+  --space-px:  1px;
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:   12px;
+  --space-3-5: 13px;  /* paragraph margin-block-end */
+  --space-4:   16px;
+  --space-5:   20px;
+  --space-6:   24px;
+  --space-8:   32px;
+  --space-10:  40px;
+  --space-12:  48px;
+  --space-16:  64px;
+  --space-20:  80px;
+  --space-24:  96px;
+  --space-32:  128px;
+
+  /* ── Border Radius — pills on sharp ─────────────────────── */
+  --radius-none: 0;      /* images, sections, cards — the default */
+  --radius-sm:   2px;    /* inferred */
+  --radius-md:   4px;    /* inferred */
+  --radius-lg:   8px;    /* inferred */
+  --radius-xl:   16px;   /* inferred */
+  --radius-pill: 30px;   /* BUTTONS — the signature shape */
+  --radius-full: 9999px; /* rotating seal, circular badges */
+
+  /* ── Shadows — depth is layering, not elevation ─────────── */
+  --shadow-none: none;
+  --shadow-sm:   0 1px 3px 0 rgba(0,0,0,0.10), 0 1px 2px -1px rgba(0,0,0,0.10);     /* inferred */
+  --shadow-md:   0 4px 6px -1px rgba(0,0,0,0.10), 0 2px 4px -2px rgba(0,0,0,0.10);  /* inferred */
+  --shadow-lg:   0 10px 15px -3px rgba(0,0,0,0.10), 0 4px 6px -4px rgba(0,0,0,0.10);/* inferred */
+  --shadow-xl:   0 20px 25px -5px rgba(0,0,0,0.10), 0 8px 10px -6px rgba(0,0,0,0.10);/* inferred */
+
+  /* ── Motion ─────────────────────────────────────────────── */
+  --duration-instant: 75ms;  /* inferred */
+  --duration-fast:    100ms; /* inferred */
+  --duration-normal:  200ms;
+  --duration-slow:    300ms; /* signature: all .3s */
+
+  --ease-out:    cubic-bezier(0, 0, 0.2, 1);        /* inferred */
+  --ease-in:     cubic-bezier(0.4, 0, 1, 1);        /* inferred */
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);      /* inferred */
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1); /* not used by source */
+
+  /* ── Layout ─────────────────────────────────────────────── */
+  --container-max: 1412px;
+  --container-md:  1024px;
+  --container-sm:  767px;
+
+  --breakpoint-xs: 425px;
+  --breakpoint-sm: 768px;
+  --breakpoint-md: 1024px;
+  --breakpoint-lg: 1200px;
+  --breakpoint-xl: 1440px;
+}
+
+/* ── Responsive display ramp (extracted verbatim) ───────────── */
+h1 { font-size: var(--text-6xl); font-weight: var(--font-medium); line-height: var(--leading-display); }
+h2 { font-size: var(--text-5xl); line-height: 110px; }
+
+@media (max-width: 1440px) { h1 { font-size: 120px; line-height: 120px; } }
+@media (max-width: 1200px) { h1 { font-size: 100px; } h2 { font-size: 80px; line-height: 86px; } }
+@media (max-width: 1024px) { h1 { font-size: 80px;  } h2 { font-size: 70px; line-height: 70px; } }
+@media (max-width: 768px)  { h1 { font-size: 60px;  } }
+@media (max-width: 425px)  { h1 { font-size: 55px; line-height: 55px; } h2 { font-size: 32px; line-height: 40px; } }
+
+/* ── Dark Mode ────────────────────────────────────────────────
+   Not applicable — the site is dark by default. No prefers-color-scheme
+   block and no [data-theme] toggle exist in the source. Light sections
+   are authored inversions used as hard cuts, not a user mode. */
+
+/* ── Signature Component: the pill button ───────────────────── */
+.btn-primary {
+  background: transparent;
+  color: #FFFFFF;
+  border: 1px solid #FFFFFF;
+  border-radius: var(--radius-pill);
+  padding: 14px 32px;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wider);
+  transition: background var(--duration-normal), color var(--duration-normal);
+}
+.btn-primary:hover {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+}

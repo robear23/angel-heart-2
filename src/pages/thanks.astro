@@ -1,0 +1,174 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BUSINESS } from '../config';
+
+/**
+ * Netlify redirects here after a successful form post. A real page with a real
+ * "what happens next, and roughly when" — not a toast.
+ */
+const title = 'Thanks — your enquiry is in | Angel Heart Tattoo & Piercing Studio';
+const description =
+  'Your enquiry has reached Angel Heart Tattoo & Piercing Studio in Rotherham. Here is what happens next.';
+---
+
+<BaseLayout title={title} description={description} path="/thanks">
+  <section class="band band-warm thanks">
+    <div class="container-page">
+      <div class="thanks__inner" data-reveal-group>
+        <p class="eyebrow thanks__eyebrow" data-reveal="up">
+          <span class="thanks__tick" aria-hidden="true">&check;</span>
+          Enquiry received
+        </p>
+
+        <h1 class="thanks__title" data-reveal="up">Thanks — that's come through.</h1>
+
+        <p class="thanks__lead" data-reveal="up">
+          Dave reads these himself, so it might not be instant, but it will be him
+          replying rather than a booking system.
+        </p>
+
+        <ol class="thanks__steps" data-reveal="up">
+          <li class="thanks__step">
+            <h2 class="thanks__step-title">You'll get a reply within a couple of days</h2>
+            <p>
+              Usually sooner. If it's a busy week it might take a little longer &mdash;
+              if you haven't heard anything after three or four days, just ring the
+              studio and chase it.
+            </p>
+          </li>
+          <li class="thanks__step">
+            <h2 class="thanks__step-title">We'll talk the idea through</h2>
+            <p>
+              Either by email, over the phone, or in person if it's a bigger piece.
+              That conversation is free and doesn't commit you to anything.
+            </p>
+          </li>
+          <li class="thanks__step">
+            <h2 class="thanks__step-title">Then we book you in</h2>
+            <p>
+              Once you're happy with the design, the price and the time it needs, a
+              deposit holds your slot &mdash; and it comes off the final price.
+            </p>
+          </li>
+        </ol>
+
+        <div class="thanks__contact" data-reveal="up">
+          <p class="eyebrow thanks__contact-label">In a hurry, or changed your mind?</p>
+          <a class="thanks__phone" href={`tel:${BUSINESS.phoneHref}`}>
+            {BUSINESS.phoneDisplay}
+          </a>
+          <p class="thanks__walkin">
+            Or just call in &mdash; walk-ins are always welcome, and there's free parking
+            outside.
+          </p>
+          <address class="thanks__address">{BUSINESS.address.full}</address>
+        </div>
+
+        <a class="btn btn-primary btn-on-warm thanks__home" data-reveal="up" href="/">Back to the site</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .thanks {
+    /* Clear the fixed nav — this page has no hero behind it. */
+    padding-top: clamp(7rem, 14vh, 10rem);
+    min-height: 100svh;
+  }
+
+  .thanks__inner {
+    max-width: 62ch;
+  }
+
+  .thanks__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--color-success);
+    border: 1px solid var(--color-success);
+    padding: 0.5rem 0.85rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .thanks__tick {
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .thanks__title {
+    font-size: var(--text-h2);
+    line-height: 1.08;
+    margin-bottom: 1.25rem;
+  }
+
+  .thanks__lead {
+    font-size: var(--text-lead);
+    margin-bottom: 2.5rem;
+  }
+
+  .thanks__steps {
+    display: grid;
+    gap: 1.75rem;
+    margin-bottom: 3rem;
+  }
+
+  .thanks__step {
+    border-top: 2px solid var(--color-ember);
+    padding-top: 1rem;
+  }
+
+  .thanks__step-title {
+    font-size: var(--text-h4);
+    margin-bottom: 0.5rem;
+  }
+
+  .thanks__step p {
+    color: var(--color-ink-700);
+    font-size: var(--text-small);
+  }
+
+  .thanks__contact {
+    background-color: var(--color-linen);
+    padding: clamp(1.5rem, 3vw, 2rem);
+    margin-bottom: 2.5rem;
+  }
+
+  .thanks__contact-label {
+    color: var(--color-stone);
+    margin-bottom: 0.5rem;
+  }
+
+  .thanks__phone {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: clamp(1.375rem, 2.5vw, 1.75rem);
+    color: var(--color-ember-dark);
+    text-decoration: none;
+    padding-block: 0.35rem;
+    min-height: 3rem;
+  }
+
+  .thanks__phone:hover,
+  .thanks__phone:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .thanks__walkin {
+    font-size: var(--text-small);
+    color: var(--color-ink-700);
+    margin-top: 0.5rem;
+    max-width: 44ch;
+  }
+
+  .thanks__address {
+    font-style: normal;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.06em;
+    color: var(--color-stone);
+    margin-top: 1rem;
+    max-width: 34ch;
+  }
+</style>

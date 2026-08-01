@@ -1,0 +1,187 @@
+---
+import { BUSINESS } from '../config';
+
+/**
+ * Single-artist studio — this replaces the "crew" pattern from the HYPE reference.
+ * It carries more weight here than on any reference site, because there is one
+ * person and he has been doing this since about 1990.
+ */
+const specialisms = [
+  'Custom design',
+  'Traditional & flash',
+  'Cover-ups',
+  'Restoration',
+  'Body piercing',
+];
+---
+
+<section class="band band-warm" id="dave">
+  {/* Portrait and copy converge from opposite sides — the one place on the site
+      that uses a horizontal reveal, because this section carries the most weight. */}
+  <div class="container-page dave__layout" data-reveal-group>
+    <div class="dave__portrait" data-reveal="left">
+      <div class="dave__frame">
+        <img
+          src="/media/dave-portrait.avif"
+          alt="Dave, founder and lead tattoo artist at Angel Heart Tattoo"
+          width="1600"
+          height="2000"
+          loading="lazy"
+          decoding="async"
+          style="aspect-ratio: 4 / 5; width: 100%; object-fit: cover;"
+        />
+      </div>
+      <p class="eyebrow dave__caption">
+        {BUSINESS.artist} &middot; Tattooist &amp; piercer &middot; Est. 1990
+      </p>
+    </div>
+
+    <div class="dave__body" data-reveal="right">
+      <p class="eyebrow dave__eyebrow">Meet Dave</p>
+      <h2 class="dave__title">
+        {BUSINESS.yearsExperience} years, one pair of hands.
+      </h2>
+
+      <p class="dave__lead">
+        Dave has been tattooing and piercing in Rotherham since around 1990 &mdash;
+        longer than anyone else still working in the town. If you grew up here,
+        there's a fair chance he tattooed someone in your family.
+      </p>
+
+      <p>
+        Every tattoo and every piercing at Angel Heart is done by him personally.
+        Nothing gets handed to an apprentice, and nobody else picks up the machine.
+        That is the whole point of the place: you know exactly who is doing the work,
+        and you can look at thirty-five years of it before you decide.
+      </p>
+
+      <p>
+        He'd rather talk you out of a bad idea than take your money for one. Come in,
+        sit down, and tell him what you're thinking &mdash; the chat is free and there's
+        no pressure to book anything.
+      </p>
+
+      <ul class="dave__specialisms">
+        {
+          specialisms.map((item) => (
+            <li class="eyebrow dave__specialism">{item}</li>
+          ))
+        }
+      </ul>
+
+      <div class="dave__ctas">
+        <a class="btn btn-primary btn-on-warm" href="#book">Book with Dave</a>
+        <a class="btn-ghost" href={`tel:${BUSINESS.phoneHref}`}>
+          Or ring {BUSINESS.phoneDisplay}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .dave__layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .dave__layout {
+      grid-template-columns: 0.85fr 1fr;
+      gap: clamp(3rem, 6vw, 5rem);
+    }
+  }
+
+  .dave__caption {
+    margin-top: 0.75rem;
+    color: var(--color-stone);
+  }
+
+  .dave__eyebrow {
+    color: var(--color-ember);
+    margin-bottom: 1rem;
+  }
+
+  .dave__title {
+    font-size: var(--text-h2);
+    line-height: 1.08;
+    margin-bottom: 1.5rem;
+    max-width: 16ch;
+  }
+
+  .dave__lead {
+    font-size: var(--text-lead);
+    margin-bottom: 1.25rem;
+    max-width: 52ch;
+  }
+
+  .dave__body p {
+    max-width: 56ch;
+    margin-bottom: 1.25rem;
+    color: var(--color-ink-700);
+  }
+
+  .dave__lead {
+    color: var(--color-ink-800);
+  }
+
+  .dave__specialisms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    margin-block: 2rem;
+  }
+
+  .dave__specialism {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid var(--color-gold);
+    padding: 0.5rem 0.85rem;
+    color: var(--color-ink-700);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  /* Same inverting fill as the buttons, at chip scale — the signature interaction
+     applied consistently rather than a second idea invented for this one list. */
+  .dave__specialism::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--color-ink-800);
+    transform: scaleY(0);
+    transform-origin: bottom center;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .dave__specialisms:hover .dave__specialism:hover::before {
+    transform: scaleY(1);
+  }
+
+  .dave__specialisms:hover .dave__specialism:hover {
+    color: var(--color-bone);
+  }
+
+  /* Frames only the photo, so the push-in cannot ride over the caption below it. */
+  .dave__frame {
+    overflow: hidden;
+  }
+
+  .dave__frame img {
+    display: block;
+    transition: transform 700ms var(--ease-out);
+  }
+
+  .dave__portrait:hover .dave__frame img {
+    transform: scale(1.03);
+  }
+
+  .dave__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+  }
+</style>

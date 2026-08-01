@@ -1,0 +1,123 @@
+---
+import SectionHeading from './SectionHeading.astro';
+---
+
+<section class="band band-warm" id="studio">
+  <div class="container-page">
+    <SectionHeading
+      eyebrow="The studio"
+      heading="The room you'll sit in."
+      lead="Up the stairs above Coral on Middle Lane, and you're in. It's clean, it's warm, and it's been the same pair of hands here for 35 years. No queue of strangers, no hard sell — just somewhere to sit down and talk about what you want."
+    />
+
+    <div class="studio__grid" data-reveal-group>
+      <div data-reveal="scale">
+        <img
+          src="/media/studio-workstation.avif"
+          alt="The clean and hygienic tattoo workstation"
+          width="1600"
+          height="2000"
+          loading="lazy"
+          decoding="async"
+          style="aspect-ratio: 4 / 5; width: 100%; object-fit: cover;"
+        />
+      </div>
+      <div data-reveal="scale">
+        <img
+          src="/media/studio-reception.avif"
+          alt="Warm waiting area and reception inside Angel Heart Tattoo studio"
+          width="1600"
+          height="2000"
+          loading="lazy"
+          decoding="async"
+          style="aspect-ratio: 4 / 5; width: 100%; object-fit: cover;"
+        />
+      </div>
+    </div>
+
+    <ul class="studio__facts" data-reveal-group>
+      <li class="studio__fact" data-reveal="up">
+        <h3 class="studio__fact-title">Clean and licensed</h3>
+        <p>
+          Fully licensed by Rotherham Council. Single-use needles, sealed equipment,
+          and everything sterilised between clients &mdash; every time, no exceptions.
+        </p>
+      </li>
+      <li class="studio__fact" data-reveal="up">
+        <h3 class="studio__fact-title">Free parking</h3>
+        <p>
+          Park up outside and come straight in. No permits, no meters, no walking
+          across town in the rain with a fresh piece.
+        </p>
+      </li>
+      <li class="studio__fact" data-reveal="up">
+        <h3 class="studio__fact-title">No appointment needed</h3>
+        <p>
+          Book ahead if you'd rather, but walk-ins have always been welcome here.
+          Pop in and see if there's a slot &mdash; often there is.
+        </p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .studio__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  /* Slow push-in on hover. The frame clips it, so the grid geometry never moves. */
+  .studio__grid > * {
+    overflow: hidden;
+  }
+
+  .studio__grid img {
+    display: block;
+    transition: transform 600ms var(--ease-out);
+  }
+
+  .studio__grid > *:hover img {
+    transform: scale(1.03);
+  }
+
+  @media (min-width: 768px) {
+    /* minmax(0, 1fr), not 1fr: a bare 1fr track has an *auto* minimum, so a wide
+       item's min-content size can force the track past the container and scroll
+       the whole page sideways. */
+    .studio__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .studio__facts {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  @media (min-width: 768px) {
+    .studio__facts {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2.5rem;
+    }
+  }
+
+  .studio__fact {
+    border-top: 1px solid var(--color-gold);
+    padding-top: 1.25rem;
+  }
+
+  .studio__fact-title {
+    font-size: var(--text-h4);
+    margin-bottom: 0.6rem;
+  }
+
+  .studio__fact p {
+    color: var(--color-ink-700);
+    font-size: var(--text-small);
+    max-width: 38ch;
+  }
+</style>

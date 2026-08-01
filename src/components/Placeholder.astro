@@ -1,0 +1,50 @@
+---
+/**
+ * A marked image slot at its final aspect ratio.
+ *
+ * Real photography drops into these without touching layout — the box already
+ * reserves the correct space, so swapping in an <img> causes no shift. Every slot
+ * on the site is catalogued in IMAGE-MANIFEST.md, which doubles as the client's
+ * shot list.
+ */
+
+/**
+ * Deliberately takes NO `class` prop.
+ *
+ * Astro scopes styles per component: this root element carries *this* file's scope
+ * id, not the caller's. A class passed down from a parent therefore matches nothing
+ * in the parent's scoped stylesheet, and fails silently — which is exactly how the
+ * Studio grid ended up overflowing the viewport by 398px.
+ *
+ * Callers that need to position a slot should wrap it in their own element, which
+ * carries their own scope. See Studio.astro.
+ */
+interface Props {
+  /** What belongs here, e.g. "Studio interior". Rendered uppercase. */
+  label: string;
+  /** CSS aspect-ratio value, e.g. "3 / 2". */
+  ratio: string;
+  /** Human-readable ratio for the label, e.g. "3:2". */
+  ratioLabel: string;
+}
+
+const { label, ratio, ratioLabel } = Astro.props;
+---
+
+<div
+  class="placeholder"
+  style={`aspect-ratio: ${ratio};`}
+  role="img"
+  aria-label={`Placeholder: ${label}. Photography to be supplied.`}
+>
+  <span class="eyebrow placeholder__label">
+    {label} &middot; {ratioLabel}
+  </span>
+</div>
+
+<style>
+  .placeholder__label {
+    display: block;
+    max-width: 22ch;
+  }
+</style>

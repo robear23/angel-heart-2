@@ -1,0 +1,139 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Provisional from './Provisional.astro';
+import { BUSINESS } from '../config';
+
+const { deposit } = BUSINESS;
+
+/**
+ * First-timer reassurance is the conversion mechanism for this whole site.
+ * Four steps, plainly said, with the deposit explained rather than glossed.
+ */
+const steps: ReadonlyArray<{
+  number: string;
+  title: string;
+  copy: string;
+  /** Marks a step whose detail is a placeholder — currently only the deposit. */
+  provisional?: boolean;
+}> = [
+  {
+    number: '01',
+    title: 'Get in touch, or just walk in',
+    copy: 'Ring the studio, fill in the booking form, or come up the stairs and say hello. Walk-ins have always been welcome — you do not need an appointment to ask a question.',
+  },
+  {
+    number: '02',
+    title: 'Chat the idea through',
+    copy: "This part is free and there's no obligation. Dave will tell you straight whether the idea works at the size and placement you want, roughly what it will cost, and how many sittings it needs.",
+  },
+  {
+    number: '03',
+    title: 'Deposit and book your slot',
+    copy: `A ${deposit.amount} deposit holds your appointment (${deposit.largePieceAmount} for a full-day sitting) and comes off the final price — it is not an extra charge on top. Give us ${deposit.noticePeriod} to move an appointment and the deposit moves with it.`,
+    provisional: deposit.provisional,
+  },
+  {
+    number: '04',
+    title: 'Session day, then aftercare',
+    copy: "You'll see the stencil and where it sits before anything starts, and you can move it or change your mind. Afterwards you get aftercare instructions written down, and you can come back to have it checked any time.",
+  },
+];
+---
+
+<section class="band band-warm" id="process">
+  <div class="container-page">
+    <SectionHeading
+      eyebrow="How it works"
+      heading="Nothing happens until you're ready."
+      lead="If you have never been tattooed before, here is exactly what the process looks like — no surprises, no pressure at any point."
+    />
+
+    <ol class="process__steps" data-reveal-group>
+      {
+        steps.map((step) => (
+          <li class="process__step" data-reveal="up">
+            {/* The ember rule is a real element, not a border, so it can draw
+                itself in on scaleX. Borders can only be animated by repainting. */}
+            <span class="process__rule" data-reveal="rule" aria-hidden="true" />
+            <p class="eyebrow process__number">{step.number}</p>
+            <h3 class="process__title">{step.title}</h3>
+            <p class="process__copy">{step.copy}</p>
+            {step.provisional && <Provisional note="deposit terms to be confirmed" />}
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="process__cta" data-reveal="up">
+      <a class="btn btn-primary btn-on-warm" href="#book">Start with a chat</a>
+      <p class="eyebrow process__cta-note">
+        No deposit taken until you've decided
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .process__steps {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    counter-reset: step;
+  }
+
+  @media (min-width: 640px) {
+    .process__steps {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .process__steps {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+    }
+  }
+
+  .process__step {
+    position: relative;
+    padding-top: 1.25rem;
+  }
+
+  .process__rule {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: 2px;
+    background-color: var(--color-ember);
+  }
+
+  .process__number {
+    color: var(--color-ember-dark);
+    margin-bottom: 0.75rem;
+  }
+
+  .process__title {
+    font-size: var(--text-h4);
+    margin-bottom: 0.6rem;
+    max-width: 18ch;
+  }
+
+  .process__copy {
+    color: var(--color-ink-700);
+    font-size: var(--text-small);
+    max-width: 42ch;
+  }
+
+  .process__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .process__cta-note {
+    color: var(--color-stone);
+  }
+</style>

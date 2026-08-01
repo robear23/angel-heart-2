@@ -1,0 +1,804 @@
+---
+import { BUSINESS } from '../config';
+
+/**
+ * Booking form — Netlify Forms.
+ *
+ * Delivery is entirely Netlify-side: no API keys, no secrets in the repo. The form is
+ * detected at deploy time from the static HTML, so `data-netlify` and the hidden
+ * `form-name` input must both survive into the build.
+ *
+ * Set up the email notification to dave@angelhearttattoostudio.com in the Netlify UI —
+ * Forms > booking > Settings > Form notifications. See README.md.
+ *
+ * `enctype="multipart/form-data"` is required for the reference-image upload.
+ */
+
+const styles = [
+  'Not sure yet',
+  'Traditional / old school',
+  'Blackwork',
+  'Fine line',
+  'Realism',
+  'Lettering / script',
+  'Tribal',
+  'Watercolour',
+  'Something else',
+];
+
+const budgets = [
+  'Not sure yet',
+  'Under £100',
+  '£100 – £250',
+  '£250 – £500',
+  '£500 – £1,000',
+  'Over £1,000',
+];
+
+const days = ['Weekdays', 'Weekends', 'Either'];
+const times = ['Morning', 'Afternoon', 'No preference'];
+const hearAbout = [
+  'Google',
+  'Facebook',
+  'Instagram',
+  'Word of mouth',
+  'Walked past the studio',
+  'Been before',
+  'Somewhere else',
+];
+---
+
+<section class="band band-dark" id="book">
+  <div class="container-page">
+    <div class="book__layout">
+      <div class="book__main" data-reveal-group>
+        <p class="eyebrow book__eyebrow" data-reveal="up">Book</p>
+        <h2 class="book__title" data-reveal="up">Tell us what you're after.</h2>
+        <p class="book__lead" data-reveal="up">
+          The more you can tell us the better, but don't worry if you're not sure yet —
+          "I want something on my forearm, no idea what" is a perfectly good start.
+          Dave reads every one of these himself.
+        </p>
+
+        <form
+          name="booking"
+          method="POST"
+          data-netlify="true"
+          netlify-honeypot="bot-field"
+          action="/thanks"
+          enctype="multipart/form-data"
+          id="booking-form"
+          novalidate
+          data-reveal-group
+        >
+          <input type="hidden" name="form-name" value="booking" />
+          <p hidden>
+            <label>Don't fill this in: <input name="bot-field" /></label>
+          </p>
+
+          <!-- Errors are announced politely, not assertively. -->
+          <p class="book__live sr-only" role="status" aria-live="polite" id="form-status"></p>
+
+          <!-- ============ 1 · What ============ -->
+          <fieldset class="book__group" data-reveal="up">
+            <legend class="book__legend">
+              <span class="eyebrow book__step">01</span>{' '}
+              What are you after?
+            </legend>
+
+            <div class="book__row">
+              <fieldset class="book__subgroup" id="group-type">
+                <legend class="field-label">Tattoo or piercing</legend>
+                <div class="book__choices">
+                  <label class="choice">
+                    <input type="radio" name="enquiry-type" value="Tattoo" required />
+                    <span>Tattoo</span>
+                  </label>
+                  <label class="choice">
+                    <input type="radio" name="enquiry-type" value="Piercing" />
+                    <span>Piercing</span>
+                  </label>
+                  <label class="choice">
+                    <input type="radio" name="enquiry-type" value="Not sure" />
+                    <span>Not sure yet</span>
+                  </label>
+                </div>
+                <p class="field-error" id="error-enquiry-type" hidden></p>
+              </fieldset>
+
+              <fieldset class="book__subgroup">
+                <legend class="field-label">What kind of work</legend>
+                <div class="book__choices">
+                  <label class="choice">
+                    <input type="radio" name="work-kind" value="New piece" />
+                    <span>New piece</span>
+                  </label>
+                  <label class="choice">
+                    <input type="radio" name="work-kind" value="Cover-up" />
+                    <span>Cover-up</span>
+                  </label>
+                  <label class="choice">
+                    <input type="radio" name="work-kind" value="Touch-up" />
+                    <span>Touch-up</span>
+                  </label>
+                  <label class="choice">
+                    <input type="radio" name="work-kind" value="Continuation" />
+                    <span>Continuation</span>
+                  </label>
+                </div>
+              </fieldset>
+            </div>
+          </fieldset>
+
+          <!-- ============ 2 · The idea ============ -->
+          <fieldset class="book__group" data-reveal="up">
+            <legend class="book__legend">
+              <span class="eyebrow book__step">02</span>{' '}
+              The idea
+            </legend>
+
+            <div class="field book__field">
+              <label class="field-label" for="idea">Tell us about it</label>
+              <textarea
+                class="field-input"
+                id="idea"
+                name="idea"
+                rows="5"
+                required
+                aria-describedby="hint-idea error-idea"
+              ></textarea>
+              <span class="field-underline"></span>
+              <p class="field-hint" id="hint-idea">
+                What it is, what it means, anything you've seen that you liked
+              </p>
+              <p class="field-error" id="error-idea" hidden></p>
+            </div>
+
+            <div class="book__row">
+              <div class="field book__field">
+                <label class="field-label" for="style">Style</label>
+                <select class="field-input" id="style" name="style">
+                  {styles.map((style) => <option value={style}>{style}</option>)}
+                </select>
+                <span class="field-underline"></span>
+              </div>
+
+              <div class="field book__field">
+                <label class="field-label" for="placement">Placement on the body</label>
+                <input
+                  class="field-input"
+                  type="text"
+                  id="placement"
+                  name="placement"
+                  autocomplete="off"
+                  aria-describedby="hint-placement"
+                />
+                <span class="field-underline"></span>
+                <p class="field-hint" id="hint-placement">e.g. inner forearm, left shoulder</p>
+              </div>
+            </div>
+
+            <div class="book__row">
+              <div class="field book__field">
+                <label class="field-label" for="size">Approximate size</label>
+                <input
+                  class="field-input"
+                  type="text"
+                  id="size"
+                  name="size"
+                  autocomplete="off"
+                  aria-describedby="hint-size"
+                />
+                <span class="field-underline"></span>
+                <p class="field-hint" id="hint-size">In cm, roughly — a guess is fine</p>
+              </div>
+
+              <fieldset class="book__subgroup">
+                <legend class="field-label">Colour or black &amp; grey</legend>
+                <div class="book__choices">
+                  <label class="choice">
+                    <input type="radio" name="colour" value="Colour" />
+                    <span>Colour</span>
+                  </label>
+                  <label class="choice">
+                    <input type="radio" name="colour" value="Black & grey" />
+                    <span>Black &amp; grey</span>
+                  </label>
+                  <label class="choice">
+                    <input type="radio" name="colour" value="Not sure" />
+                    <span>Not sure</span>
+                  </label>
+                </div>
+              </fieldset>
+            </div>
+
+            <div class="field book__field">
+              <label class="field-label" for="references">Reference images</label>
+              <input
+                class="field-input book__file"
+                type="file"
+                id="references"
+                name="references"
+                multiple
+                accept="image/*"
+                aria-describedby="hint-references"
+              />
+              <p class="field-hint" id="hint-references">
+                Photos, screenshots, drawings — anything that helps. Optional.
+              </p>
+            </div>
+
+            <div class="field book__field">
+              <label class="field-label" for="existing-work">
+                Any scarring or existing work in that area?
+              </label>
+              <input
+                class="field-input"
+                type="text"
+                id="existing-work"
+                name="existing-work"
+                autocomplete="off"
+                aria-describedby="hint-existing-work"
+              />
+              <span class="field-underline"></span>
+              <p class="field-hint" id="hint-existing-work">
+                Old tattoos, scars, moles — it changes what's possible, so it's worth saying
+              </p>
+            </div>
+          </fieldset>
+
+          <!-- ============ 3 · When & budget ============ -->
+          <fieldset class="book__group" data-reveal="up">
+            <legend class="book__legend">
+              <span class="eyebrow book__step">03</span>{' '}
+              When, and roughly what budget
+            </legend>
+
+            <div class="book__row">
+              <div class="field book__field">
+                <label class="field-label" for="days">Preferred days</label>
+                <select class="field-input" id="days" name="preferred-days">
+                  {days.map((day) => <option value={day}>{day}</option>)}
+                </select>
+                <span class="field-underline"></span>
+              </div>
+
+              <div class="field book__field">
+                <label class="field-label" for="time">Preferred time of day</label>
+                <select class="field-input" id="time" name="preferred-time">
+                  {times.map((time) => <option value={time}>{time}</option>)}
+                </select>
+                <span class="field-underline"></span>
+              </div>
+            </div>
+
+            <div class="field book__field">
+              <label class="field-label" for="budget">Budget range</label>
+              <select
+                class="field-input"
+                id="budget"
+                name="budget"
+                aria-describedby="hint-budget"
+              >
+                {budgets.map((budget) => <option value={budget}>{budget}</option>)}
+              </select>
+              <span class="field-underline"></span>
+              <p class="field-hint" id="hint-budget">
+                Only so we can suggest something that fits — nobody will push you past it
+              </p>
+            </div>
+
+            <fieldset class="book__subgroup book__first-timer">
+              <legend class="field-label">Is this your first tattoo?</legend>
+              <div class="book__choices">
+                <label class="choice">
+                  <input type="radio" name="first-tattoo" value="Yes" />
+                  <span>Yes, it's my first</span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="first-tattoo" value="No" />
+                  <span>No, I've been tattooed before</span>
+                </label>
+              </div>
+              <p class="field-hint">
+                No wrong answer. If it's your first, we'll take a bit more time over it.
+              </p>
+            </fieldset>
+          </fieldset>
+
+          <!-- ============ 4 · You ============ -->
+          <fieldset class="book__group" data-reveal="up">
+            <legend class="book__legend">
+              <span class="eyebrow book__step">04</span>{' '}
+              You
+            </legend>
+
+            <div class="book__row">
+              <div class="field book__field">
+                <label class="field-label" for="name">Name</label>
+                <input
+                  class="field-input"
+                  type="text"
+                  id="name"
+                  name="name"
+                  autocomplete="name"
+                  required
+                  aria-describedby="error-name"
+                />
+                <span class="field-underline"></span>
+                <p class="field-error" id="error-name" hidden></p>
+              </div>
+
+              <div class="field book__field">
+                <label class="field-label" for="email">Email</label>
+                <input
+                  class="field-input"
+                  type="email"
+                  id="email"
+                  name="email"
+                  autocomplete="email"
+                  required
+                  aria-describedby="error-email"
+                />
+                <span class="field-underline"></span>
+                <p class="field-error" id="error-email" hidden></p>
+              </div>
+            </div>
+
+            <div class="book__row">
+              <div class="field book__field">
+                <label class="field-label" for="phone">Phone</label>
+                <input
+                  class="field-input"
+                  type="tel"
+                  id="phone"
+                  name="phone"
+                  autocomplete="tel"
+                  aria-describedby="hint-phone"
+                />
+                <span class="field-underline"></span>
+                <p class="field-hint" id="hint-phone">Optional, but it's usually quicker</p>
+              </div>
+
+              <div class="field book__field">
+                <label class="field-label" for="heard">How did you hear about us?</label>
+                <select class="field-input" id="heard" name="heard-about">
+                  <option value="">—</option>
+                  {hearAbout.map((source) => <option value={source}>{source}</option>)}
+                </select>
+                <span class="field-underline"></span>
+              </div>
+            </div>
+
+            <div class="book__consent" id="group-over18">
+              <label class="choice">
+                <input
+                  type="checkbox"
+                  name="over-18"
+                  value="Yes"
+                  required
+                  id="over-18"
+                  aria-describedby="error-over-18"
+                />
+                <span>
+                  I confirm I am 18 or over.{' '}
+                  <span class="book__consent-note">
+                    It's against the law to tattoo anyone under 18 in the UK, even with a
+                    parent's permission. Bring photo ID.
+                  </span>
+                </span>
+              </label>
+              <p class="field-error" id="error-over-18" hidden></p>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-ember book__submit">
+              Send enquiry
+            </button>
+
+            <p class="field-hint book__submit-note">
+              We'll get back to you as soon as we can — usually within a couple of days.
+            </p>
+          </fieldset>
+        </form>
+      </div>
+
+      <!-- Not everyone wants a form, and this business runs on walk-ins. -->
+      {/* "fade" rather than a slide: the panel inside is position:sticky, and a
+          transform on an ancestor turns that ancestor into a containing block,
+          which can strand the stick. Opacity leaves positioning untouched. */}
+      <aside class="book__aside" aria-label="Other ways to get in touch" data-reveal="fade">
+        <div class="book__aside-inner">
+          <p class="eyebrow book__aside-eyebrow">Prefer not to fill in a form?</p>
+          <h3 class="book__aside-title">Just turn up. Walk-ins welcome.</h3>
+          <p class="book__aside-copy">
+            You don't need an appointment to come and ask. Up the stairs above Coral on
+            Middle Lane, free parking outside.
+          </p>
+
+          <a class="book__aside-phone" href={`tel:${BUSINESS.phoneHref}`}>
+            {BUSINESS.phoneDisplay}
+          </a>
+          <p class="eyebrow book__aside-note">Ring the studio</p>
+
+          <hr class="hairline book__aside-rule" />
+
+          <a class="book__aside-email" href={`mailto:${BUSINESS.email}`}>
+            {BUSINESS.email}
+          </a>
+
+          <address class="book__aside-address">
+            {BUSINESS.address.full}
+          </address>
+
+          <p class="eyebrow book__aside-parking">Free parking</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .book__layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2.5rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  @media (min-width: 1024px) {
+    .book__layout {
+      grid-template-columns: 1.6fr 0.8fr;
+      gap: clamp(3rem, 6vw, 5rem);
+    }
+  }
+
+  .book__eyebrow {
+    color: var(--color-ember);
+    margin-bottom: 1rem;
+  }
+
+  .book__title {
+    font-size: var(--text-h2);
+    line-height: 1.08;
+    margin-bottom: 1.25rem;
+  }
+
+  .book__lead {
+    font-size: var(--text-lead);
+    color: var(--color-clay);
+    max-width: 52ch;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .book__group {
+    border: 0;
+    border-top: 1px solid var(--color-gold);
+    padding-top: 1.75rem;
+    margin-bottom: 2.75rem;
+  }
+
+  .book__legend {
+    display: flex;
+    align-items: baseline;
+    gap: 0.85rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--text-h4);
+    letter-spacing: -0.015em;
+    margin-bottom: 1.5rem;
+    padding: 0;
+  }
+
+  .book__step {
+    color: var(--color-ember);
+  }
+
+  .book__subgroup {
+    border: 0;
+    padding: 0;
+    min-width: 0;
+  }
+
+  .book__row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .book__row {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2rem;
+    }
+  }
+
+  .book__field {
+    margin-bottom: 1.5rem;
+  }
+
+  .book__row .book__field {
+    margin-bottom: 0;
+  }
+
+  .book__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .book__file {
+    border-bottom: 1px dashed color-mix(in srgb, currentColor 35%, transparent);
+    padding-block: 0.75rem;
+    font-size: var(--text-small);
+  }
+
+  .book__file::file-selector-button {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: transparent;
+    color: var(--color-ember);
+    border: 1px solid var(--color-ember);
+    border-radius: 0;
+    padding: 0.5rem 0.85rem;
+    margin-right: 0.85rem;
+    cursor: pointer;
+  }
+
+  .book__first-timer {
+    margin-top: 1.5rem;
+    border-left: 2px solid var(--color-ember);
+    padding-left: 1.25rem;
+  }
+
+  .book__consent {
+    margin-block: 1.75rem;
+  }
+
+  .book__consent-note {
+    display: block;
+    font-size: var(--text-micro);
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+    color: var(--color-stone);
+    margin-top: 0.4rem;
+    max-width: 48ch;
+  }
+
+  .book__submit {
+    margin-top: 0.5rem;
+  }
+
+  .book__submit-note {
+    margin-top: 1rem;
+  }
+
+  /* ---- Aside ------------------------------------------------------------ */
+
+  .book__aside-inner {
+    background-color: var(--color-ink-800);
+    border-top: 2px solid var(--color-ember);
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    position: sticky;
+    top: 6rem;
+  }
+
+  .book__aside-eyebrow {
+    color: var(--color-ember);
+    margin-bottom: 0.85rem;
+  }
+
+  .book__aside-title {
+    font-size: var(--text-h4);
+    margin-bottom: 0.85rem;
+  }
+
+  .book__aside-copy {
+    font-size: var(--text-small);
+    color: var(--color-clay);
+    margin-bottom: 1.75rem;
+  }
+
+  /* Large tap target — this is the route most of this studio's clients take. */
+  .book__aside-phone {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: clamp(1.375rem, 2.5vw, 1.75rem);
+    letter-spacing: 0.02em;
+    color: var(--color-ember);
+    text-decoration: none;
+    padding-block: 0.5rem;
+    min-height: 3rem;
+  }
+
+  .book__aside-phone:hover,
+  .book__aside-phone:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .book__aside-note {
+    color: var(--color-stone);
+  }
+
+  .book__aside-rule {
+    margin-block: 1.75rem;
+  }
+
+  .book__aside-email {
+    display: inline-block;
+    color: var(--color-bone);
+    font-size: var(--text-small);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-color: var(--color-ember);
+    padding-block: 0.35rem;
+    word-break: break-word;
+  }
+
+  .book__aside-address {
+    font-style: normal;
+    font-size: var(--text-small);
+    color: var(--color-clay);
+    margin-top: 1rem;
+    max-width: 30ch;
+  }
+
+  .book__aside-parking {
+    color: var(--color-ember);
+    margin-top: 0.85rem;
+  }
+</style>
+
+<script>
+  /**
+   * Client-side validation.
+   *
+   * `novalidate` on the form turns off native bubbles so messaging is consistent and
+   * announceable. Nothing turns red until a submit has actually been attempted — hints
+   * stay --stone until then, per the form design rules.
+   */
+  const form = document.getElementById('booking-form') as HTMLFormElement | null;
+  const statusEl = document.getElementById('form-status');
+
+  if (form) {
+    type Rule = {
+      /** Field id, or radio group name. */
+      id: string;
+      errorId: string;
+      message: string;
+      validate: () => boolean;
+      /**
+       * Elements that carry aria-invalid / aria-describedby for this rule.
+       * Defaults to the single element with `id`. Radio groups have no single
+       * element, so they name the fieldset plus every radio in the group.
+       */
+      targets?: () => HTMLElement[];
+    };
+
+    const byId = <T extends HTMLElement>(id: string) =>
+      document.getElementById(id) as T | null;
+
+    const idea = byId<HTMLTextAreaElement>('idea');
+    const name = byId<HTMLInputElement>('name');
+    const email = byId<HTMLInputElement>('email');
+    const over18 = byId<HTMLInputElement>('over-18');
+
+    const rules: Rule[] = [
+      {
+        id: 'enquiry-type',
+        errorId: 'error-enquiry-type',
+        message: 'Please choose tattoo, piercing, or not sure yet.',
+        validate: () =>
+          form.querySelector<HTMLInputElement>(
+            'input[name="enquiry-type"]:checked',
+          ) !== null,
+        targets: () => [
+          ...(byId<HTMLElement>('group-type') ? [byId<HTMLElement>('group-type')!] : []),
+          ...form.querySelectorAll<HTMLElement>('input[name="enquiry-type"]'),
+        ],
+      },
+      {
+        id: 'idea',
+        errorId: 'error-idea',
+        message: 'Please tell us a little about the idea.',
+        validate: () => (idea?.value.trim().length ?? 0) > 0,
+      },
+      {
+        id: 'name',
+        errorId: 'error-name',
+        message: 'Please tell us your name.',
+        validate: () => (name?.value.trim().length ?? 0) > 0,
+      },
+      {
+        id: 'email',
+        errorId: 'error-email',
+        message: 'Please enter an email address we can reply to.',
+        // Deliberately loose: the only reliable test of an address is sending to it.
+        validate: () => /^\S+@\S+\.\S+$/.test(email?.value.trim() ?? ''),
+      },
+      {
+        id: 'over-18',
+        errorId: 'error-over-18',
+        message: 'We can only tattoo over-18s, so please confirm your age.',
+        validate: () => over18?.checked === true,
+      },
+    ];
+
+    const setError = (rule: Rule, failed: boolean) => {
+      const errorEl = document.getElementById(rule.errorId);
+
+      if (errorEl) {
+        errorEl.textContent = failed ? rule.message : '';
+        errorEl.hidden = !failed;
+      }
+
+      const targets = rule.targets
+        ? rule.targets()
+        : [byId<HTMLElement>(rule.id)].filter((el): el is HTMLElement => el !== null);
+
+      for (const target of targets) {
+        // aria-invalid is meaningless on a grouping element; the inputs carry it.
+        const isGroup = target.tagName === 'FIELDSET';
+
+        if (failed) {
+          if (!isGroup) target.setAttribute('aria-invalid', 'true');
+          // Point at the error message without losing the existing hint.
+          const described = target.getAttribute('aria-describedby') ?? '';
+          if (!described.split(/\s+/).includes(rule.errorId)) {
+            target.setAttribute(
+              'aria-describedby',
+              `${described} ${rule.errorId}`.trim(),
+            );
+          }
+        } else {
+          target.removeAttribute('aria-invalid');
+        }
+      }
+    };
+
+    form.addEventListener('submit', (event) => {
+      const failures = rules.filter((rule) => !rule.validate());
+
+      rules.forEach((rule) => setError(rule, failures.includes(rule)));
+
+      if (failures.length === 0) {
+        if (statusEl) statusEl.textContent = 'Sending your enquiry…';
+        return;
+      }
+
+      event.preventDefault();
+
+      if (statusEl) {
+        statusEl.textContent = `${failures.length} ${
+          failures.length === 1 ? 'answer needs' : 'answers need'
+        } checking before this can be sent.`;
+      }
+
+      const firstFailure = failures[0];
+      if (!firstFailure) return;
+
+      const target =
+        byId<HTMLElement>(firstFailure.id) ??
+        form.querySelector<HTMLElement>(`input[name="${firstFailure.id}"]`);
+
+      target?.focus();
+      target?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+
+    // Once a field has been marked invalid, clear it as soon as it becomes valid.
+    form.addEventListener('input', (event) => {
+      const target = event.target as HTMLElement;
+      const rule = rules.find(
+        (candidate) =>
+          candidate.id === target.id ||
+          candidate.id === target.getAttribute('name'),
+      );
+      if (rule && rule.validate()) setError(rule, false);
+    });
+  }
+</script>

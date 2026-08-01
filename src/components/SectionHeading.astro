@@ -1,0 +1,50 @@
+---
+interface Props {
+  /** Overpass Mono micro-label — the only uppercase in the system. */
+  eyebrow: string;
+  heading: string;
+  /** Optional lead paragraph beneath the heading. */
+  lead?: string;
+  class?: string;
+}
+
+const { eyebrow, heading, lead, class: className } = Astro.props;
+---
+
+{/* Every section heading cascades: eyebrow, then title, then lead. Baking it in
+    here is what keeps the rhythm identical across all twelve sections. */}
+<div class:list={['section-heading', className]} data-reveal-group>
+  <p class="eyebrow section-heading__eyebrow" data-reveal="up">{eyebrow}</p>
+  <h2 class="section-heading__title" data-reveal="up">{heading}</h2>
+  {lead && <p class="section-heading__lead" data-reveal="up">{lead}</p>}
+</div>
+
+<style>
+  .section-heading {
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .section-heading__eyebrow {
+    color: var(--color-ember);
+    margin-bottom: 1rem;
+  }
+
+  .section-heading__title {
+    font-size: var(--text-h2);
+    line-height: 1.08;
+    font-weight: 600;
+    max-width: 20ch;
+  }
+
+  .section-heading__lead {
+    font-size: var(--text-lead);
+    max-width: 54ch;
+    margin-top: 1.25rem;
+    color: var(--color-ink-700);
+  }
+
+  /* On dark bands the lead needs lifting off the ground colour. */
+  :global(.band-dark) .section-heading__lead {
+    color: var(--color-clay);
+  }
+</style>

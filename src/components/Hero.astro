@@ -1,0 +1,422 @@
+---
+import { BUSINESS, HERO_MEDIA } from '../config';
+
+/**
+ * Hero — two interchangeable media, one box.
+ *
+ * HERO_MEDIA in src/config.ts picks between them:
+ *
+ *   'flash'  The traditional flash sheet under a cursor-lamp, hearts beating.
+ *            A pre-dimmed still paints first and is the LCP; a WebGL canvas
+ *            fades in over it once its texture has decoded, so the effect
+ *            arrives as the light coming up rather than as a pop-in.
+ *            All of the interesting work is in src/lib/heartbeat-hero.ts.
+ *
+ *   'video'  The rendered loop. Poster first, video deferred until the page is
+ *            interactive, skipped entirely on Save-Data or a slow connection.
+ *
+ * ZERO-LAYOUT-SHIFT CONTRACT — these are identical in both modes, and in every
+ * state within a mode:
+ *   - the .hero box (100svh, ink-900 ground)
+ *   - .hero__scrim
+ *   - .hero__content, its position, and every child inside it
+ * Only .hero__media changes, and every variant of it is position:absolute
+ * inset:0, so none of them participate in layout. Switching modes is one word
+ * in config and costs nothing.
+ *
+ * SCRIM CONTRACT — the scrim has exactly two jobs, and the flash hero makes
+ * them explicit: hold contrast under the copy at the bottom, and under the
+ * transparent nav at the top. Everything between those two is left open,
+ * because that band is the only place the artwork gets to be seen.
+ */
+
+const isFlash = HERO_MEDIA === 'flash';
+
+/** Built by scripts/build-hero-flash.mjs from `hero image.png`. */
+const FLASH = {
+  texture: '/media/hero-flash.webp',
+  stillAvif: '/media/hero-flash-still.avif',
+  stillWebp: '/media/hero-flash-still.webp',
+  /** 2560 x 1429. Stated so the shader's cover fit needs no measurement. */
+  aspect: 2560 / 1429,
+};
+
+const VIDEO_POSTER = '/media/hero-poster.avif';
+---
+
+<section class="hero" id="top" data-hero={HERO_MEDIA}>
+  {
+    isFlash ? (
+      <Fragment>
+        <div class="hero__media hero__still" role="presentation" />
+        <canvas
+          class="hero__media hero__canvas"
+          data-texture={FLASH.texture}
+          data-aspect={FLASH.aspect}
+          aria-hidden="true"
+        />
+      </Fragment>
+    ) : (
+      <video
+        class="hero__media hero__video"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="auto"
+        poster={VIDEO_POSTER}
+        aria-hidden="true"
+        tabindex="-1"
+      >
+        <source src="/media/hero.webm" type="video/webm" />
+        <source src="/media/hero.mp4" type="video/mp4" />
+      </video>
+    )
+  }
+
+  <div class="hero__scrim" role="presentation"></div>
+
+  {/* In view from the first frame, so this cascade doubles as the page's
+      entrance animation. Slower stagger than the rest of the site — the hero
+      is the one place that is allowed to take its time. */}
+  <div class="hero__content container-page" data-reveal-group>
+    <p class="eyebrow hero__eyebrow" data-reveal="up">
+      Est. 1990 &middot; Clifton, Rotherham
+    </p>
+
+    <h1 class="hero__title" data-reveal="up">Rotherham&rsquo;s longest-serving tattoo studio.</h1>
+
+    <p class="hero__sub" data-reveal="up">
+      Custom tattooing and professional piercing by {BUSINESS.artist} &mdash;{' '}
+      {BUSINESS.yearsExperience} years, one pair of hands.
+    </p>
+
+    <div class="hero__ctas" data-reveal="up">
+      <a class="btn btn-primary" href="#book">Book an appointment</a>
+      <a class="btn-ghost hero__ghost" href="#visit">Walk-ins welcome</a>
+    </div>
+
+    <p class="eyebrow hero__micro" data-reveal="up">
+      Free parking &middot; First floor above Coral, Middle Lane, Clifton
+    </p>
+  </div>
+
+  {/* Decorative scroll cue: an ember segment travelling down a gold hairline. */}
+  <div class="hero__cue" aria-hidden="true">
+    <span class="hero__cue-track"></span>
+  </div>
+</section>
+
+<style
+  define:vars={{
+    stillAvif: `url(${FLASH.stillAvif})`,
+    stillWebp: `url(${FLASH.stillWebp})`,
+    videoPoster: `url(${VIDEO_POSTER})`,
+  }}
+>
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    align-items: flex-end;
+    background-color: var(--color-ink-900);
+    color: var(--color-bone);
+    overflow: hidden;
+  }
+
+  /* Every media state shares this box exactly — nothing here affects layout. */
+  .hero__media {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero__still {
+    background-image: var(--stillWebp);
+    background-image: image-set(
+      var(--stillAvif) type('image/avif'),
+      var(--stillWebp) type('image/webp')
+    );
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  /* A 28-second, 4% push in. At that rate it is felt rather than seen, which is
+     the only kind of ambient motion this brand should carry. Transform only, so
+     it costs nothing after the first composite. `alternate` avoids the jump-cut
+     a plain loop would make at the seam.
+
+     The canvas is pointedly excluded: it runs the same breath inside the shader,
+     where it composes with the cursor distortion instead of fighting it as an
+     outer transform. */
+  .hero__still,
+  .hero__video {
+    animation: hero-drift 28s var(--ease-out) infinite alternate;
+  }
+
+  /* ---- The flash canvas --------------------------------------------------
+     Starts invisible over the still and is faded up by heartbeat-hero.ts once
+     its first frame has painted. The still is pre-dimmed to roughly where the
+     shader's unlit ground sits, so what a visitor sees is a lamp being brought
+     to the wall — not the hero swapping images. Slow on purpose. */
+  .hero__canvas {
+    display: block;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1200ms var(--ease-out);
+  }
+
+  .hero.is-hero-live .hero__canvas {
+    opacity: 1;
+  }
+
+  /* Once the canvas is opaque the still is dead weight. Dropping its animation
+     as well as its opacity stops a hidden element holding a compositor layer
+     awake for the life of the page. */
+  .hero.is-hero-live .hero__still {
+    opacity: 0;
+    animation: none;
+    transition: opacity 1200ms var(--ease-out);
+  }
+
+  /* Two dark ends and an open middle. The top end is a contrast requirement —
+     the nav is transparent over this and has no backdrop of its own. The bottom
+     end is only a floor: the copy's own contrast is handled by the wash below,
+     which is anchored to the text rather than to the viewport. */
+  .hero__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(11, 9, 8, 0.18) 0%,
+      rgba(11, 9, 8, 0.16) 30%,
+      rgba(11, 9, 8, 0.12) 62%,
+      rgba(11, 9, 8, 0.2) 86%,
+      rgba(11, 9, 8, 0.72) 100%
+    );
+  }
+
+  /* The video was graded for the old scrim, which was flat-ish across the
+     middle. Keeping that one here rather than regrading a finished asset. */
+  .hero[data-hero='video'] .hero__scrim {
+    background: linear-gradient(
+      to top,
+      rgba(11, 9, 8, 0.92) 0%,
+      rgba(11, 9, 8, 0.55) 45%,
+      rgba(11, 9, 8, 0.75) 100%
+    );
+  }
+
+  /* ---- The copy carries its own shade -----------------------------------
+     A viewport-anchored scrim cannot solve this hero. The lamp goes wherever
+     the pointer goes, including straight across the headline, and cream paper
+     at full brightness under bone text is 1.1:1 — invisible. So the guarantee
+     is anchored to the text box instead: it grows with the copy, it needs no
+     per-breakpoint retuning, and the contrast under every word is the same
+     whatever the artwork behind it is doing.
+
+     Bleeding to -50vw on both sides means the wash has no visible edge; it
+     reads as the bottom of the hero being in shadow, which is what it is.
+
+     Only about half the contrast budget is spent here. The shader damps the
+     lamp over the same region (see heartbeat-hero.ts), which lowers the worst
+     case the wash has to cover from "lit cream paper" to "sepia", and that is
+     what lets these alphas stay in the 0.4s. Ink alone would need 0.75+, and at
+     0.75 the flash sheet stops existing below the headline.
+
+     Flash hero only. The video was graded for its own scrim and does not need
+     this — doubling them up would flatten it to black. */
+  .hero[data-hero='flash'] .hero__content::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: -8rem 0;
+    inset-inline: -50vw;
+    pointer-events: none;
+    background: linear-gradient(
+      to top,
+      rgba(11, 9, 8, 0.62) 0%,
+      rgba(11, 9, 8, 0.6) 58%,
+      rgba(11, 9, 8, 0.46) 84%,
+      rgba(11, 9, 8, 0) 100%
+    );
+  }
+
+  .hero__content {
+    position: relative;
+    z-index: 1;
+    padding-block: clamp(6rem, 14vh, 9rem) clamp(3.5rem, 8vh, 5.5rem);
+
+    /* The hero cascade is slower and travels further than the rest of the site.
+       Overriding the tokens locally keeps the vocabulary shared while letting
+       this one section breathe. */
+    --reveal-stagger: 110ms;
+    --duration-reveal: 900ms;
+    --reveal-shift: 2.25rem;
+  }
+
+  .hero__eyebrow {
+    color: var(--color-ember);
+    margin-bottom: 1.25rem;
+  }
+
+  .hero__title {
+    font-size: var(--text-display);
+    line-height: 1.02;
+    font-weight: 700;
+    max-width: 18ch;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero__sub {
+    font-size: var(--text-lead);
+    max-width: 46ch;
+    color: var(--color-bone);
+    margin-bottom: 2.25rem;
+  }
+
+  .hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .hero__ghost {
+    color: var(--color-bone);
+  }
+
+  .hero__micro {
+    color: var(--color-clay);
+  }
+
+  /* ---- Scroll cue ------------------------------------------------------- */
+
+  .hero__cue {
+    position: absolute;
+    right: clamp(1.5rem, 4vw, 3rem);
+    bottom: clamp(3.5rem, 8vh, 5.5rem);
+    z-index: 1;
+    display: none;
+    width: 1px;
+    height: 4.5rem;
+    overflow: hidden;
+    background-color: color-mix(in srgb, var(--color-gold) 35%, transparent);
+  }
+
+  .hero__cue-track {
+    display: block;
+    width: 100%;
+    height: 40%;
+    background-color: var(--color-ember);
+    animation: cue-travel 2.8s var(--ease-out) infinite;
+  }
+
+  @media (min-width: 768px) {
+    .hero__ctas {
+      gap: 1.5rem 2rem;
+    }
+
+    /* Only where there is room for it beside the copy. */
+    .hero__cue {
+      display: block;
+    }
+  }
+
+  /* Reduced motion: hold the still. Neither the video nor the WebGL module is
+     ever fetched — see the scripts. */
+  @media (prefers-reduced-motion: reduce) {
+    .hero__video {
+      display: none;
+    }
+
+    .hero[data-hero='video'] {
+      background-image: var(--videoPoster);
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* The global reduced-motion rule collapses animations to 0.01ms, which would
+       otherwise *land* these on their end frame: a permanently zoomed hero and a
+       cue segment parked off its track. Both are switched off outright instead. */
+    .hero__media {
+      animation: none;
+    }
+
+    .hero__cue {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  /**
+   * Flash hero.
+   *
+   * The still is already painted and is a perfectly good hero on its own, so
+   * every exit below simply leaves it standing. The WebGL module is behind a
+   * dynamic import for the same reason: on reduced motion, or on any page not
+   * running the flash hero, its bytes are never requested at all.
+   */
+  const hero = document.querySelector<HTMLElement>('.hero[data-hero="flash"]');
+  const canvas = hero?.querySelector<HTMLCanvasElement>('.hero__canvas');
+  const texture = canvas?.dataset.texture;
+  const aspect = Number(canvas?.dataset.aspect);
+
+  if (
+    hero &&
+    canvas &&
+    texture &&
+    aspect > 0 &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    const { initHeartbeatHero } = await import('../lib/heartbeat-hero');
+
+    initHeartbeatHero(canvas, {
+      src: texture,
+      imageAspect: aspect,
+      pointerTarget: hero,
+      onReady: () => hero.classList.add('is-hero-live'),
+    });
+  }
+</script>
+
+<script>
+  /**
+   * Deferred hero video load.
+   *
+   * preload="none" in the markup stops the browser fetching megabytes before the
+   * poster has painted — the poster is the LCP element. We start the load ourselves
+   * once the page is interactive, and bail out entirely on reduced motion, Save-Data
+   * or a slow connection. Every early return leaves the poster standing, which is a
+   * perfectly good hero on its own rather than a fallback apology.
+   */
+  const video = document.querySelector<HTMLVideoElement>('.hero__video');
+
+  if (video) {
+    type NetworkInfo = { saveData?: boolean; effectiveType?: string };
+    const connection = (navigator as Navigator & { connection?: NetworkInfo }).connection;
+
+    const startHero = () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (connection?.saveData) return;
+      if (['slow-2g', '2g'].includes(connection?.effectiveType ?? '')) return;
+
+      video.preload = 'auto';
+      video.load();
+      // Autoplay blocked is fine — the poster stands in.
+      video.play().catch(() => {});
+    };
+
+    if (document.readyState !== 'loading') {
+      startHero();
+    } else {
+      window.addEventListener('DOMContentLoaded', startHero, { once: true });
+      window.addEventListener('load', startHero, { once: true });
+    }
+  }
+</script>

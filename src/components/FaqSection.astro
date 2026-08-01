@@ -1,0 +1,175 @@
+---
+import { getCollection, render } from 'astro:content';
+import SectionHeading from './SectionHeading.astro';
+
+/**
+ * Visible *before* booking, not buried after it — that is the whole point of putting
+ * this section above the fold of the decision.
+ *
+ * Built on native <details>/<summary>: keyboard-operable, screen-reader-correct and
+ * findable by in-page search with zero JavaScript. An accordion island would be
+ * strictly worse here.
+ */
+const entries = (await getCollection('faq')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const faqs = await Promise.all(
+  entries.map(async (entry) => {
+    const { Content } = await render(entry);
+    return { question: entry.data.question, Content };
+  }),
+);
+---
+
+<section class="band band-warm" id="faq">
+  <div class="container-page">
+    <SectionHeading
+      eyebrow="Aftercare & questions"
+      heading="The things people always ask."
+      lead="Worth reading before you book rather than after. If your question isn't here, ring the studio and ask — nobody minds."
+    />
+
+    <div class="faq__layout">
+      <div class="faq__list" data-reveal-group>
+        {
+          faqs.map(({ question, Content }) => (
+            <details class="faq__item" name="faq" data-reveal="up">
+              <summary class="faq__summary">
+                <span class="faq__question">{question}</span>
+                <span class="faq__marker" aria-hidden="true" />
+              </summary>
+              <div class="faq__answer prose">
+                <Content />
+              </div>
+            </details>
+          ))
+        }
+      </div>
+
+      <aside class="faq__aside" data-reveal="up">
+        <div class="faq__aside-inner">
+          <h3 class="faq__aside-title">Aftercare</h3>
+          <p class="faq__aside-copy">
+            Looking after a fresh tattoo or piercing properly is most of what decides how
+            it heals. Full instructions are on their own page so you can find them again
+            at 11pm three days later.
+          </p>
+          <a class="btn btn-primary btn-on-warm" href="/aftercare">Read the aftercare guide</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq__layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+
+  @media (min-width: 1024px) {
+    .faq__layout {
+      grid-template-columns: 1.5fr 0.8fr;
+    }
+  }
+
+  .faq__item {
+    border-top: 1px solid var(--color-gold);
+  }
+
+  .faq__item:last-child {
+    border-bottom: 1px solid var(--color-gold);
+  }
+
+  .faq__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 1.15rem;
+    cursor: pointer;
+    list-style: none;
+    min-height: 3.25rem;
+  }
+
+  .faq__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__question {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--text-h4);
+    letter-spacing: -0.015em;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  /* A 3px nudge on hover — enough to register as "this row is live", not enough
+     to be a movement. */
+  .faq__summary:hover .faq__question {
+    transform: translateX(3px);
+  }
+
+  /* A plus that rotates to a minus — transform only. */
+  .faq__marker {
+    position: relative;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .faq__marker::before,
+  .faq__marker::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto 0;
+    height: 2px;
+    background-color: var(--color-ember-dark);
+    transition: transform var(--duration-normal) var(--ease-out);
+  }
+
+  .faq__marker::after {
+    transform: rotate(90deg);
+  }
+
+  .faq__item[open] .faq__marker::after {
+    transform: rotate(0deg);
+  }
+
+  .faq__answer {
+    padding-bottom: 1.5rem;
+    color: var(--color-ink-700);
+  }
+
+  /* Native <details> cannot animate its own height without either JS or
+     interpolate-size, and height is a layout property this system does not
+     animate. The answer arriving under its own steam reads as an accordion
+     without any of that. */
+  .faq__item[open] .faq__answer {
+    animation: answer-in var(--duration-normal) var(--ease-out) both;
+  }
+
+  .faq__answer :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .faq__aside-inner {
+    background-color: var(--color-linen);
+    border-top: 2px solid var(--color-ember);
+    padding: clamp(1.5rem, 3vw, 2rem);
+  }
+
+  .faq__aside-title {
+    font-size: var(--text-h4);
+    margin-bottom: 0.85rem;
+  }
+
+  .faq__aside-copy {
+    font-size: var(--text-small);
+    color: var(--color-ink-700);
+    margin-bottom: 1.75rem;
+  }
+</style>

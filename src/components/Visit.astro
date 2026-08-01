@@ -1,0 +1,268 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Provisional from './Provisional.astro';
+import { BUSINESS } from '../config';
+
+const hours = BUSINESS.openingHours;
+
+/**
+ * Map embed uses the query form, which needs no API key and no billing account.
+ *
+ * Uses address.mapQuery, not the full address: including "First floor, above Coral"
+ * defeats Google's geocoder and lands the map on Rotherham town centre with no pin.
+ * The plain street form drops the marker on Middle Lane correctly.
+ */
+const mapQuery = encodeURIComponent(BUSINESS.address.mapQuery);
+const mapSrc = `https://maps.google.com/maps?q=${mapQuery}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+---
+
+<section class="band band-dark" id="visit">
+  <div class="container-page">
+    <SectionHeading
+      eyebrow="Visit"
+      heading="Above Coral on Middle Lane."
+      lead="Clifton, Rotherham. Free parking right outside — which, if you know Rotherham, is not nothing."
+    />
+
+    <div class="visit__layout">
+      <div class="visit__details" data-reveal-group>
+        <div class="visit__block" data-reveal="up">
+          <h3 class="eyebrow visit__block-title">Address</h3>
+          <address class="visit__address">{BUSINESS.address.full}</address>
+          <Provisional
+            note={`postcode ${BUSINESS.address.postcode} is geocoded from the street address, not confirmed`}
+          />
+        </div>
+
+        <div class="visit__block" data-reveal="up">
+          <h3 class="eyebrow visit__block-title">Parking</h3>
+          <p class="visit__copy">
+            <strong class="visit__strong">Free parking</strong> outside the studio. No
+            permit, no meter, no time limit to worry about halfway through a sitting.
+          </p>
+        </div>
+
+        <div class="visit__block" data-reveal="up">
+          <h3 class="eyebrow visit__block-title">Getting in</h3>
+          <p class="visit__copy">
+            The studio is on the <strong class="visit__strong">first floor, up a flight
+            of stairs</strong>, above the Coral bookmakers. There is no lift and no
+            step-free route in.
+          </p>
+          <p class="visit__copy visit__copy--muted">
+            We would rather say that plainly than have someone make a wasted journey. If
+            stairs are a problem, ring the studio and we will see what can be sorted.
+          </p>
+        </div>
+
+        <div class="visit__block" data-reveal="up">
+          <h3 class="eyebrow visit__block-title">Opening hours</h3>
+
+          <dl class="visit__hours">
+            {
+              hours.slots.map((slot) => (
+                <div class="visit__hours-row">
+                  <dt class="visit__hours-day">{slot.label}</dt>
+                  <dd class="visit__hours-time">
+                    {slot.opens} &ndash; {slot.closes}
+                  </dd>
+                </div>
+              ))
+            }
+            <div class="visit__hours-row visit__hours-row--closed">
+              <dt class="visit__hours-day">{hours.closedLabel}</dt>
+              <dd class="visit__hours-time">{hours.closedNote}</dd>
+            </div>
+          </dl>
+
+          {hours.provisional && <Provisional note="these hours are a placeholder" />}
+
+          <p class="visit__copy visit__copy--muted">
+            Ring before setting off if you're making a special trip &mdash; late
+            appointments often run on, and a walk-in slot is never guaranteed.
+          </p>
+        </div>
+
+        <div class="visit__block" data-reveal="up">
+          <h3 class="eyebrow visit__block-title">Contact</h3>
+          <a class="visit__phone" href={`tel:${BUSINESS.phoneHref}`}>
+            {BUSINESS.phoneDisplay}
+          </a>
+          <a class="visit__email" href={`mailto:${BUSINESS.email}`}>
+            {BUSINESS.email}
+          </a>
+        </div>
+
+        <div class="visit__ctas" data-reveal="up">
+          <a class="btn btn-primary" href="#book">Book an appointment</a>
+          <a class="btn-ghost visit__ghost" href={`tel:${BUSINESS.phoneHref}`}>
+            Or just ring us
+          </a>
+        </div>
+      </div>
+
+      <div class="visit__map" data-reveal="fade">
+        <iframe
+          src={mapSrc}
+          title={`Map showing ${BUSINESS.name} on Middle Lane, Clifton, Rotherham`}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          width="100%"
+          height="100%"
+        ></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .visit__layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .visit__layout {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .visit__block {
+    padding-block: 1.25rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-gold) 60%, transparent);
+  }
+
+  .visit__block:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .visit__block-title {
+    color: var(--color-gold);
+    margin-bottom: 0.6rem;
+  }
+
+  .visit__address {
+    font-style: normal;
+    font-size: var(--text-lead);
+    max-width: 28ch;
+  }
+
+  .visit__hours {
+    max-width: 24rem;
+  }
+
+  .visit__hours-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .visit__hours-row + .visit__hours-row {
+    border-top: 1px solid color-mix(in srgb, var(--color-gold) 30%, transparent);
+  }
+
+  .visit__hours-day {
+    color: var(--color-clay);
+  }
+
+  .visit__hours-time {
+    color: var(--color-bone);
+  }
+
+  .visit__hours-row--closed .visit__hours-day,
+  .visit__hours-row--closed .visit__hours-time {
+    color: var(--color-stone);
+  }
+
+  .visit__copy {
+    color: var(--color-clay);
+    max-width: 46ch;
+  }
+
+  .visit__copy + .visit__copy {
+    margin-top: 0.75rem;
+  }
+
+  .visit__copy--muted {
+    color: var(--color-stone);
+    font-size: var(--text-small);
+  }
+
+  .visit__strong {
+    color: var(--color-ember);
+    font-weight: 600;
+  }
+
+  .visit__phone {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: clamp(1.375rem, 2.5vw, 1.75rem);
+    color: var(--color-ember);
+    text-decoration: none;
+    padding-block: 0.35rem;
+    min-height: 3rem;
+  }
+
+  .visit__phone:hover,
+  .visit__phone:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .visit__email {
+    display: inline-block;
+    color: var(--color-bone);
+    font-size: var(--text-small);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-color: var(--color-ember);
+    padding-block: 0.35rem;
+    word-break: break-word;
+  }
+
+  .visit__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+    margin-top: 2rem;
+  }
+
+  .visit__ghost {
+    color: var(--color-bone);
+  }
+
+  .visit__map {
+    /* Reserve the space up front so the lazy iframe cannot shift anything. */
+    aspect-ratio: 4 / 5;
+    width: 100%;
+    background-color: var(--color-ink-800);
+    border: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
+  }
+
+  @media (min-width: 900px) {
+    .visit__map {
+      position: sticky;
+      top: 6rem;
+      aspect-ratio: 3 / 4;
+    }
+  }
+
+  .visit__map iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    /* The default Google embed is a bright white slab in a dark band. */
+    filter: grayscale(0.35) sepia(0.25) brightness(0.85) contrast(1.05);
+  }
+</style>

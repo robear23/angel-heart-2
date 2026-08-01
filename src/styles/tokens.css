@@ -1,0 +1,142 @@
+/**
+ * Angel Heart — design tokens.
+ *
+ * Tailwind 4 is CSS-first: this `@theme` block IS the Tailwind config. It generates the
+ * utilities (bg-ember, text-ink-800, font-display, ...) *and* emits every value as a CSS
+ * custom property on :root, so hand-written CSS can use var(--color-ember) directly.
+ *
+ * COLOUR LAW — every neutral in this file sits between H 18deg and H 32deg. There are no
+ * cool greys. That single rule is what produces the "feeling of home"; if you ever reach
+ * for a Tailwind default grey (gray-500, slate-*, zinc-*) you have made a mistake.
+ */
+
+@theme {
+  /* ---- Brand ------------------------------------------------------------ */
+  /* Ember behaves like LIGHT, not paint: lamps, glows, CTA fills, hover.
+     Never a large flat field. */
+  --color-ember: #e0913a;
+  --color-ember-dark: #b36f26; /* hover / pressed */
+  --color-ember-glow: #f5c88a; /* focus rings, tinted panels */
+
+  /* Devotional accent. Max twice per viewport. Never a button background. */
+  --color-sacred: #a8231a;
+
+  /* Hairline rules and small marks ONLY. The moment it becomes a fill the site
+     looks like a wedding invitation. */
+  --color-gold: #c9a961;
+
+  /* ---- Warm neutrals — the ground --------------------------------------- */
+  --color-bone: #f5eee4; /* H 30deg — default page background */
+  --color-linen: #e8dccb; /* H 32deg — raised surfaces, cards, alternating bands */
+  --color-clay: #c9a88c; /* H 28deg — feature bands, nav bar */
+  --color-stone: #8a7864; /* H 32deg — muted text on warm grounds */
+
+  /* ---- Warm ink — the frame --------------------------------------------- */
+  /* WARM black (H ~20deg), never blue-black. Next to bone these read as
+     *shadow*, not as *void*. */
+  --color-ink-700: #241c17;
+  --color-ink-800: #16120f; /* body copy on warm grounds — never #000 */
+  --color-ink-900: #0b0908; /* cinematic band background */
+
+  /* ---- Semantic --------------------------------------------------------- */
+  --color-success: #4e7a4a; /* muted sage, not a bright green */
+  --color-warning: #c08a2e;
+  --color-error: #a8231a; /* reuses --sacred so the palette stays closed */
+
+  /* NOTE: the brand direction also lists `--info: #5A6B72`, a desaturated slate.
+     It is deliberately NOT defined here. At H 197deg it is the one genuinely cool
+     value in the palette, and it directly contradicts the system's single
+     non-negotiable rule ("no cool greys anywhere"). Nothing consumed it, so
+     shipping it bought nothing and cost the audit. If an informational state is
+     ever needed, draw it warm — --color-stone already reads as neutral-informative
+     on both grounds. */
+
+  /* ---- Type ------------------------------------------------------------- */
+  --font-display: 'Fraunces', 'Georgia', 'Times New Roman', serif;
+  --font-body: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Overpass Mono', ui-monospace, 'Cascadia Mono', monospace;
+
+  /* Fluid display sizing — always clamp(), never raw vw. */
+  --text-display: clamp(2.5rem, 6vw, 6.5rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.02em;
+
+  --text-h2: clamp(2rem, 4.2vw, 3.5rem);
+  --text-h2--line-height: 1.08;
+  --text-h2--letter-spacing: -0.02em;
+
+  --text-h3: clamp(1.5rem, 2.6vw, 2.25rem);
+  --text-h3--line-height: 1.15;
+  --text-h3--letter-spacing: -0.02em;
+
+  --text-h4: clamp(1.25rem, 1.8vw, 1.5rem);
+  --text-h4--line-height: 1.25;
+  --text-h4--letter-spacing: -0.015em;
+
+  --text-lead: clamp(1.125rem, 1.6vw, 1.375rem);
+  --text-lead--line-height: 1.5;
+
+  --text-body: 1.0625rem; /* 17px */
+  --text-body--line-height: 1.6;
+
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.55;
+
+  /* The ONLY uppercase in the system. */
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.4;
+  --text-micro--letter-spacing: 0.1em;
+
+  /* ---- Shape ------------------------------------------------------------ */
+  /* 0 is the default for everything. 9999px only for avatars and the seal motif. */
+  --radius-none: 0;
+  --radius-full: 9999px;
+
+  /* ---- Motion ----------------------------------------------------------- */
+  --ease-signature: cubic-bezier(0.33, 1, 0.68, 1);
+
+  /* ---- Layout ----------------------------------------------------------- */
+  --container-page: 1280px;
+}
+
+/**
+ * Short aliases matching the names used in the brand direction document, so
+ * hand-written CSS reads the way the brief is written. These are var() references,
+ * not copies — the hexes above remain the single source of truth.
+ */
+:root {
+  --ember: var(--color-ember);
+  --ember-dark: var(--color-ember-dark);
+  --ember-glow: var(--color-ember-glow);
+  --sacred: var(--color-sacred);
+  --gold: var(--color-gold);
+
+  --bone: var(--color-bone);
+  --linen: var(--color-linen);
+  --clay: var(--color-clay);
+  --stone: var(--color-stone);
+
+  --ink-700: var(--color-ink-700);
+  --ink-800: var(--color-ink-800);
+  --ink-900: var(--color-ink-900);
+
+  --success: var(--color-success);
+  --warning: var(--color-warning);
+  --error: var(--color-error);
+
+  /* Motion, referenced by the hand-written component layer. */
+  --duration-normal: 300ms;
+  --duration-fast: 200ms;
+  --ease-out: var(--ease-signature);
+
+  /* ---- Scroll reveal ------------------------------------------------------
+     One vocabulary for every section, so nothing has to invent its own timing.
+     Only transform and opacity are ever animated with these.
+
+     --reveal-shift is deliberately small. A 100px slide reads as a website
+     performing; ~28px reads as the page settling into place, which is the
+     register this client needs. */
+  --duration-reveal: 700ms;
+  --reveal-stagger: 70ms;
+  --reveal-shift: 1.75rem;
+}

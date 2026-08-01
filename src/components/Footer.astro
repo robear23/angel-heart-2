@@ -1,0 +1,199 @@
+---
+import { BUSINESS } from '../config';
+
+const year = new Date().getFullYear();
+const isHome = Astro.url.pathname === '/';
+const linkHref = (hash: string) => (isHome ? hash : `/${hash}`);
+---
+
+<footer class="band-dark site-footer">
+  <div class="container-page">
+    <div class="site-footer__grid" data-reveal-group>
+      <div data-reveal="up">
+        <p class="site-footer__wordmark">{BUSINESS.name}</p>
+        <p class="site-footer__tagline">
+          Rotherham&rsquo;s longest-serving tattooist and piercer.{' '}
+          {BUSINESS.yearsExperience} years, one pair of hands.
+        </p>
+      </div>
+
+      <div data-reveal="up">
+        <h2 class="eyebrow site-footer__heading">Find us</h2>
+        <address class="site-footer__address">
+          {BUSINESS.address.full}
+        </address>
+        <p class="eyebrow site-footer__parking">Free parking</p>
+      </div>
+
+      <div data-reveal="up">
+        <h2 class="eyebrow site-footer__heading">Get in touch</h2>
+        <p>
+          <a class="site-footer__link" href={`tel:${BUSINESS.phoneHref}`}>
+            {BUSINESS.phoneDisplay}
+          </a>
+        </p>
+        <p>
+          <a class="site-footer__link" href={`mailto:${BUSINESS.email}`}>
+            {BUSINESS.email}
+          </a>
+        </p>
+
+        {/* PLACEHOLDER URLs — see BUSINESS.social in src/config.ts. They are here
+            so the footer reads as finished, and kept out of `sameAs` schema by the
+            provisional flag, because pointing Google at a profile that may not
+            exist is worse than pointing it at nothing. */}
+        <ul class="site-footer__social">
+          {
+            BUSINESS.social.profiles.map((profile) => (
+              <li>
+                <a
+                  class="site-footer__link"
+                  href={profile.url}
+                  rel="noopener me"
+                  target="_blank"
+                >
+                  {profile.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        {
+          BUSINESS.social.provisional && (
+            <p class="eyebrow site-footer__provisional">Links to be confirmed</p>
+          )
+        }
+      </div>
+
+      <div data-reveal="up">
+        <h2 class="eyebrow site-footer__heading">More</h2>
+        <ul class="site-footer__list">
+          <li><a class="site-footer__link" href={linkHref('#book')}>Book an appointment</a></li>
+          <li><a class="site-footer__link" href={linkHref('#work')}>The work</a></li>
+          <li><a class="site-footer__link" href="/aftercare">Aftercare</a></li>
+          <li><a class="site-footer__link" href="/privacy">Privacy</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <hr class="hairline site-footer__rule" data-reveal="rule" />
+
+    <div class="site-footer__base" data-reveal="up">
+      <p class="eyebrow">&copy; {year} {BUSINESS.name}</p>
+      <p class="eyebrow">Clifton &middot; Rotherham &middot; South Yorkshire</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: clamp(3rem, 6vw, 5rem);
+  }
+
+  .site-footer__grid {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 640px) {
+    .site-footer__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .site-footer__grid {
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 3rem;
+    }
+  }
+
+  .site-footer__wordmark {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.375rem;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+  }
+
+  .site-footer__tagline {
+    color: var(--color-clay);
+    font-size: var(--text-small);
+    max-width: 32ch;
+  }
+
+  .site-footer__heading {
+    color: var(--color-gold);
+    margin-bottom: 0.85rem;
+  }
+
+  .site-footer__address {
+    font-style: normal;
+    font-size: var(--text-small);
+    color: var(--color-bone);
+    max-width: 30ch;
+  }
+
+  .site-footer__parking {
+    color: var(--color-ember);
+    margin-top: 0.75rem;
+  }
+
+  .site-footer__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .site-footer__social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin-top: 1rem;
+  }
+
+  .site-footer__provisional {
+    color: var(--color-stone);
+    margin-top: 0.5rem;
+  }
+
+  .site-footer__link {
+    position: relative;
+    color: var(--color-bone);
+    font-size: var(--text-small);
+    text-decoration: none;
+    display: inline-block;
+    padding-block: 0.15rem;
+  }
+
+  .site-footer__link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.05rem;
+    height: 1px;
+    background-color: var(--color-ember);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--duration-normal) var(--ease-out);
+  }
+
+  .site-footer__link:hover::after,
+  .site-footer__link:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  .site-footer__rule {
+    margin-block: 2.5rem 1.5rem;
+  }
+
+  .site-footer__base {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    justify-content: space-between;
+    color: var(--color-stone);
+  }
+</style>

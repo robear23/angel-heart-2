@@ -1,0 +1,597 @@
+@import 'tailwindcss';
+@import './tokens.css';
+@import './motion.css';
+
+/* ==========================================================================
+   Fallback font metrics
+   Cuts the layout shift when Fraunces/Archivo swap in. The adjust values are
+   tuned by eye against the fallbacks below — re-measure with a font-metrics
+   tool if the type ever looks like it jumps on load.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Fraunces Fallback';
+  src: local('Georgia'), local('Times New Roman');
+  size-adjust: 103%;
+  ascent-override: 92%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Archivo Fallback';
+  src: local('Arial'), local('Helvetica');
+  size-adjust: 98%;
+  ascent-override: 94%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Anchor targets clear the fixed nav. */
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-bone);
+    color: var(--color-ink-800);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    font-synthesis-weight: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Sentence case always. Uppercase reads as "shop"; sentence case reads as "home". */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    text-transform: none;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Visible focus rings everywhere. Never outline: none. */
+  :focus-visible {
+    outline: 2px solid var(--color-ember);
+    outline-offset: 2px;
+  }
+
+  /* Radius 0 is the default for everything. */
+  button,
+  input,
+  select,
+  textarea,
+  img,
+  video,
+  iframe {
+    border-radius: var(--radius-none);
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  ::selection {
+    background: var(--color-ember);
+    color: var(--color-ink-900);
+  }
+}
+
+/* ==========================================================================
+   Layout primitives
+   ========================================================================== */
+
+@layer components {
+  /* Full-bleed colour bands with content constrained inside them. */
+  .container-page {
+    width: 100%;
+    max-width: var(--container-page);
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .container-page {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  .band {
+    padding-block: clamp(4rem, 9vw, 7.5rem);
+  }
+
+  .band-warm {
+    background-color: var(--color-bone);
+    color: var(--color-ink-800);
+  }
+
+  .band-linen {
+    background-color: var(--color-linen);
+    color: var(--color-ink-800);
+  }
+
+  .band-clay {
+    background-color: var(--color-clay);
+    color: var(--color-ink-900);
+  }
+
+  .band-dark {
+    background-color: var(--color-ink-900);
+    color: var(--color-bone);
+  }
+
+  /* ---- Micro-labels: the only uppercase in the system -------------------- */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    line-height: 1.4;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+
+  /* Gold is hairline only — 1px rules and small marks. Never a fill. */
+  .hairline {
+    border: 0;
+    border-top: 1px solid var(--color-gold);
+    opacity: 0.55;
+  }
+
+  /* ==========================================================================
+     Buttons
+
+     The signature interaction: a 2px outline that fully inverts over 300ms.
+     The fill is driven by a transform on a pseudo-element (composited, cheap)
+     rather than by animating background-color. Only the label colour
+     cross-fades, which is unavoidable for an inversion.
+
+     Band context sets the two colours:
+       --btn-ink  = outline + label at rest, and the fill on hover
+       --btn-fill = the label colour once inverted
+     ========================================================================== */
+
+  .btn {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1.75rem;
+    min-height: 3rem;
+    font-family: var(--font-body);
+    font-size: var(--text-small);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-align: center;
+    text-decoration: none;
+    border-radius: var(--radius-none);
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  /* Default context: dark band. */
+  .btn-primary {
+    --btn-ink: var(--color-bone);
+    --btn-fill: var(--color-ink-900);
+
+    border: 2px solid var(--btn-ink);
+    background-color: transparent;
+    color: var(--btn-ink);
+    transition: color var(--duration-normal) var(--ease-out);
+  }
+
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--btn-ink);
+    transform: scaleY(0);
+    transform-origin: bottom center;
+    transition: transform var(--duration-normal) var(--ease-out);
+  }
+
+  .btn-primary:hover::before,
+  .btn-primary:focus-visible::before {
+    transform: scaleY(1);
+  }
+
+  .btn-primary:hover,
+  .btn-primary:focus-visible {
+    color: var(--btn-fill);
+  }
+
+  /* On a warm band the polarity flips. */
+  .btn-on-warm {
+    --btn-ink: var(--color-ink-800);
+    --btn-fill: var(--color-bone);
+  }
+
+  /* Ember-outlined variant — used for the form submit and the hero primary. */
+  .btn-ember {
+    --btn-ink: var(--color-ember);
+    --btn-fill: var(--color-ink-900);
+  }
+
+  /* ---- Ghost / secondary: underline sweep, transform-driven -------------- */
+  .btn-ghost {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0.875rem 0.25rem;
+    font-family: var(--font-body);
+    font-size: var(--text-small);
+    font-weight: 600;
+    color: inherit;
+    text-decoration: none;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .btn-ghost::after {
+    content: '';
+    position: absolute;
+    left: 0.25rem;
+    right: 0.25rem;
+    bottom: 0.65rem;
+    height: 2px;
+    background-color: var(--color-ember);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--duration-normal) var(--ease-out);
+  }
+
+  .btn-ghost:hover::after,
+  .btn-ghost:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  /* ==========================================================================
+     Image placeholders
+
+     Every image slot renders at its final aspect ratio so real photography
+     drops in without touching layout. See IMAGE-MANIFEST.md.
+     ========================================================================== */
+
+  .placeholder {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    background-color: var(--color-linen);
+    border: 1px solid color-mix(in srgb, var(--color-stone) 35%, transparent);
+    color: var(--color-stone);
+    text-align: center;
+    padding: 1rem;
+  }
+
+  .band-dark .placeholder {
+    background-color: var(--color-ink-700);
+    border-color: color-mix(in srgb, var(--color-stone) 45%, transparent);
+    color: var(--color-clay);
+  }
+
+  /* ==========================================================================
+     Form controls — underline only, no boxes
+     ========================================================================== */
+
+  .field {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .field-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-stone);
+  }
+
+  .band-dark .field-label {
+    color: var(--color-clay);
+  }
+
+  .field-input {
+    width: 100%;
+    padding: 0.65rem 0 0.55rem;
+    font-family: var(--font-body);
+    font-size: 1rem; /* 16px — stops iOS zooming the viewport on focus */
+    color: inherit;
+    background-color: transparent;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    border-radius: var(--radius-none);
+    appearance: none;
+  }
+
+  .field-input:focus {
+    outline: none;
+    border-bottom-color: var(--color-ember);
+  }
+
+  /* The focus underline sweeps in on transform rather than fading a colour. */
+  .field-underline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background-color: var(--color-ember);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--duration-fast) var(--ease-out);
+    pointer-events: none;
+  }
+
+  .field-input:focus ~ .field-underline {
+    transform: scaleX(1);
+  }
+
+  .field:focus-within .field-label {
+    color: var(--color-ember);
+  }
+
+  /* Hints are --stone before submission. Red is reserved for real errors. */
+  .field-hint {
+    font-size: var(--text-micro);
+    font-family: var(--font-mono);
+    letter-spacing: 0.06em;
+    color: var(--color-stone);
+  }
+
+  .band-dark .field-hint {
+    color: color-mix(in srgb, var(--color-clay) 85%, transparent);
+  }
+
+  .field-error {
+    font-size: var(--text-micro);
+    font-family: var(--font-mono);
+    letter-spacing: 0.06em;
+    color: var(--color-error);
+  }
+
+  .band-dark .field-error {
+    /* --sacred is too dark to read on ink-900; lift it just enough for AA. */
+    color: #f08a80;
+  }
+
+  .field-input[aria-invalid='true'] {
+    border-bottom-color: var(--color-error);
+  }
+
+  .band-dark .field-input[aria-invalid='true'] {
+    border-bottom-color: #f08a80;
+  }
+
+  select.field-input {
+    /* Native arrow, drawn in currentColor so it works on both bands. */
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position:
+      calc(100% - 14px) calc(50% + 2px),
+      calc(100% - 9px) calc(50% + 2px);
+    background-size:
+      5px 5px,
+      5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 2rem;
+  }
+
+  select.field-input option {
+    color: var(--color-ink-800);
+    background-color: var(--color-bone);
+  }
+
+  textarea.field-input {
+    resize: vertical;
+    min-height: 8rem;
+    padding-inline: 0.75rem;
+    padding-top: 0.65rem;
+    /* Still "no boxes" — no border, just enough tint that an 8rem target is
+       visible. An underline alone leaves a multi-line field looking like a void. */
+    background-color: color-mix(in srgb, currentColor 5%, transparent);
+  }
+
+  /* Checkbox / radio: square, ember when checked. */
+  .choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    cursor: pointer;
+    padding-block: 0.35rem;
+  }
+
+  .choice input[type='checkbox'],
+  .choice input[type='radio'] {
+    flex: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-top: 0.2rem;
+    accent-color: var(--color-ember);
+    border-radius: var(--radius-none);
+    cursor: pointer;
+  }
+
+  /* ==========================================================================
+     Gallery filter chips
+     ========================================================================== */
+
+  .chip {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.6rem 1rem;
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    background: transparent;
+    border: 1px solid color-mix(in srgb, var(--color-gold) 60%, transparent);
+    color: var(--color-bone);
+    border-radius: var(--radius-none);
+    cursor: pointer;
+    transition: color var(--duration-fast) var(--ease-out);
+    position: relative;
+    isolation: isolate;
+  }
+
+  .chip::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--color-ember);
+    transform: scaleY(0);
+    transform-origin: bottom center;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .chip:hover::before,
+  .chip[aria-pressed='true']::before {
+    transform: scaleY(1);
+  }
+
+  .chip:hover,
+  .chip[aria-pressed='true'] {
+    color: var(--color-ink-900);
+  }
+
+  /* ==========================================================================
+     Prose — used by /aftercare and /privacy
+     ========================================================================== */
+
+  .prose {
+    max-width: 68ch;
+  }
+
+  .prose h2 {
+    font-size: var(--text-h3);
+    margin-top: 2.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .prose h3 {
+    font-size: var(--text-h4);
+    margin-top: 1.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .prose p,
+  .prose ul,
+  .prose ol {
+    margin-bottom: 1.1rem;
+  }
+
+  .prose ul,
+  .prose ol {
+    padding-left: 1.35rem;
+  }
+
+  .prose ul {
+    list-style: disc;
+  }
+
+  .prose ol {
+    list-style: decimal;
+  }
+
+  .prose li {
+    margin-bottom: 0.4rem;
+  }
+
+  .prose a {
+    color: var(--color-ink-800);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-color: var(--color-ember);
+    text-decoration-thickness: 2px;
+  }
+
+  .prose strong {
+    font-weight: 600;
+  }
+}
+
+/* ==========================================================================
+   Utilities
+   ========================================================================== */
+
+@layer utilities {
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  /* Skip link — visible only when focused. */
+  .skip-link {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    padding: 0.75rem 1.25rem;
+    background: var(--color-ember);
+    color: var(--color-ink-900);
+    font-weight: 600;
+    transform: translateY(-120%);
+  }
+
+  .skip-link:focus {
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   Reduced motion — honoured throughout
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Inversions still need to *happen*, just instantly rather than over 300ms. */
+  .btn-primary::before,
+  .btn-ghost::after,
+  .chip::before,
+  .field-underline {
+    transition: none !important;
+  }
+}

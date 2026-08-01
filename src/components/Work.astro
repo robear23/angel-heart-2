@@ -1,0 +1,437 @@
+---
+import { getCollection } from 'astro:content';
+import SectionHeading from './SectionHeading.astro';
+import { WORK_CATEGORIES } from '../content.config';
+
+const pieces = (await getCollection('gallery')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const CATEGORY_LABELS: Record<(typeof WORK_CATEGORIES)[number], string> = {
+  custom: 'Custom',
+  traditional: 'Traditional',
+  'cover-ups': 'Cover-ups',
+  restoration: 'Restoration',
+  piercing: 'Piercing',
+};
+
+const filters = [
+  { value: 'all', label: 'All' },
+  ...WORK_CATEGORIES.map((value) => ({ value, label: CATEGORY_LABELS[value] })),
+];
+---
+
+<section class="band band-dark" id="work">
+  <div class="container-page">
+    <SectionHeading
+      eyebrow="The work"
+      heading="Thirty-five years of it."
+      lead="Custom pieces, traditional flash, cover-ups and restoration work — all done in this room."
+    />
+
+    <div class="work__filters" role="group" aria-label="Filter work by type" data-reveal-group>
+      {
+        filters.map((filter, index) => (
+          <button
+            type="button"
+            class="chip work__chip"
+            data-filter={filter.value}
+            aria-pressed={index === 0 ? 'true' : 'false'}
+            data-reveal="up"
+          >
+            {filter.label}
+          </button>
+        ))
+      }
+    </div>
+
+    <p class="sr-only" role="status" aria-live="polite" id="work-status"></p>
+
+    <ul class="work__grid" id="work-grid" data-reveal-group>
+      {
+        pieces.map((piece, index) => (
+          <li class="work__item" data-category={piece.data.category} data-reveal="up">
+            <button
+              type="button"
+              class="work__trigger"
+              data-index={index}
+              data-title={piece.data.title}
+              data-category={CATEGORY_LABELS[piece.data.category]}
+              aria-haspopup="dialog"
+            >
+              {piece.data.image ? (
+                <img
+                  src={piece.data.image}
+                  alt={piece.data.alt ?? piece.data.title}
+                  loading="lazy"
+                  decoding="async"
+                  style={`aspect-ratio: ${piece.data.ratio}; width: 100%; object-fit: cover;`}
+                />
+              ) : (
+                <span
+                  class="placeholder work__placeholder"
+                  style={`aspect-ratio: ${piece.data.ratio};`}
+                >
+                  <span class="eyebrow">
+                    {piece.data.title} &middot; {piece.data.ratioLabel}
+                  </span>
+                </span>
+              )}
+              <span class="eyebrow work__caption">
+                {CATEGORY_LABELS[piece.data.category]}
+              </span>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="work__note eyebrow" data-reveal="up">
+      Every tile above shows Dave's authentic tattoo and piercing portfolio work.
+    </p>
+  </div>
+</section>
+
+<!-- Lightbox: keyboard-navigable, Esc closes, focus restored to the trigger. -->
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+  <div class="lightbox__bar container-page">
+    <p class="eyebrow" id="lightbox-title"></p>
+    <button type="button" class="lightbox__close" id="lightbox-close">Close</button>
+  </div>
+
+  <div class="lightbox__stage">
+    <button type="button" class="lightbox__nav lightbox__nav--prev" id="lightbox-prev" aria-label="Previous piece">
+      &larr;
+    </button>
+    <div class="lightbox__figure" id="lightbox-figure"></div>
+    <button type="button" class="lightbox__nav lightbox__nav--next" id="lightbox-next" aria-label="Next piece">
+      &rarr;
+    </button>
+  </div>
+</div>
+
+<style>
+  .work__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+  }
+
+  /* Masonry-ish: a short column grid the items flow into. */
+  .work__grid {
+    columns: 2;
+    column-gap: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .work__grid {
+      columns: 3;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .work__grid {
+      columns: 4;
+    }
+  }
+
+  .work__item {
+    break-inside: avoid;
+    margin-bottom: 1rem;
+  }
+
+  .work__item[hidden] {
+    display: none;
+  }
+
+  /* Tiles re-entering after a filter change. Only the tiles that survive the
+     filter animate — nothing animates on the way out, because an exit animation
+     would have to delay the relayout to be visible at all, and that reads as lag. */
+  .work__item.is-entering {
+    animation: tile-in 450ms var(--ease-out) both;
+    animation-delay: calc(min(var(--tile-i, 0), 10) * 35ms);
+  }
+
+  .work__trigger {
+    display: block;
+    width: 100%;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    color: inherit;
+    text-align: left;
+  }
+
+  .work__placeholder {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .work__trigger img,
+  .work__placeholder {
+    transition: transform var(--duration-normal) var(--ease-out);
+  }
+
+  .work__trigger:hover img,
+  .work__trigger:focus-visible img,
+  .work__trigger:hover .work__placeholder,
+  .work__trigger:focus-visible .work__placeholder {
+    transform: scale(1.03);
+  }
+
+  .work__caption {
+    display: block;
+    margin-top: 0.5rem;
+    color: var(--color-clay);
+  }
+
+  .work__note {
+    margin-top: 2rem;
+    color: var(--color-stone);
+    max-width: 52ch;
+  }
+
+  /* ---- Lightbox --------------------------------------------------------- */
+
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background-color: var(--color-ink-900);
+    color: var(--color-bone);
+    display: flex;
+    flex-direction: column;
+    animation: lightbox-in var(--duration-fast) var(--ease-out) both;
+  }
+
+  .lightbox[hidden] {
+    display: none;
+  }
+
+  .lightbox__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 4.5rem;
+    color: var(--color-clay);
+  }
+
+  .lightbox__close {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-bone);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+  }
+
+  .lightbox__stage {
+    flex: 1;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem clamp(0.5rem, 3vw, 2rem) clamp(2rem, 5vh, 4rem);
+  }
+
+  .lightbox__figure {
+    display: grid;
+    place-items: center;
+    max-height: 75svh;
+    min-height: 40svh;
+  }
+
+  /* Replayed on every open and every arrow press, so stepping through the
+     gallery reads as a change rather than a jump cut. */
+  .lightbox__figure.is-swapping {
+    animation: lightbox-figure-in 260ms var(--ease-out) both;
+  }
+
+  .lightbox__figure :global(img) {
+    max-height: 75svh;
+    width: auto;
+    object-fit: contain;
+  }
+
+  .lightbox__figure :global(.placeholder) {
+    width: min(60vw, 40svh * 0.8);
+    min-width: 200px;
+  }
+
+  .lightbox__nav {
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--color-bone);
+    background: none;
+    border: 1px solid color-mix(in srgb, var(--color-gold) 60%, transparent);
+    cursor: pointer;
+    width: 3rem;
+    height: 3rem;
+    display: grid;
+    place-items: center;
+  }
+
+  .lightbox__nav:hover,
+  .lightbox__nav:focus-visible {
+    color: var(--color-ember);
+    border-color: var(--color-ember);
+  }
+</style>
+
+<script>
+  // --- Filtering: CSS display toggling, no library, no layout animation ----
+  const chips = document.querySelectorAll<HTMLButtonElement>('.work__chip');
+  const items = Array.from(document.querySelectorAll<HTMLLIElement>('.work__item'));
+  const status = document.getElementById('work-status');
+
+  const grid = document.getElementById('work-grid');
+
+  const applyFilter = (value: string) => {
+    const surviving: HTMLLIElement[] = [];
+
+    for (const item of items) {
+      const match = value === 'all' || item.dataset.category === value;
+      item.hidden = !match;
+      item.classList.remove('is-entering');
+      if (match) surviving.push(item);
+    }
+
+    const shown = surviving.length;
+
+    // One forced reflow for the whole grid, not one per tile: reading a layout
+    // property here is what makes the removed animation class take effect, so
+    // re-adding it below replays the entry rather than being a no-op.
+    void grid?.offsetWidth;
+
+    surviving.forEach((item, index) => {
+      // Stagger by position among what's *left*, so a filtered-down set still
+      // cascades 0,1,2… instead of inheriting gaps from the unfiltered order.
+      item.style.setProperty('--tile-i', String(index));
+      item.classList.add('is-entering');
+    });
+
+    chips.forEach((chip) => {
+      chip.setAttribute(
+        'aria-pressed',
+        chip.dataset.filter === value ? 'true' : 'false',
+      );
+    });
+
+    if (status) {
+      status.textContent = `Showing ${shown} ${shown === 1 ? 'piece' : 'pieces'}.`;
+    }
+  };
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => applyFilter(chip.dataset.filter ?? 'all'));
+  });
+
+  // --- Lightbox ------------------------------------------------------------
+  const lightbox = document.getElementById('lightbox');
+  const figure = document.getElementById('lightbox-figure');
+  const titleEl = document.getElementById('lightbox-title');
+  const closeBtn = document.getElementById('lightbox-close');
+  const prevBtn = document.getElementById('lightbox-prev');
+  const nextBtn = document.getElementById('lightbox-next');
+  const triggers = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('.work__trigger'),
+  );
+
+  if (lightbox && figure && titleEl && closeBtn && prevBtn && nextBtn) {
+    let current = 0;
+    let lastFocused: HTMLElement | null = null;
+
+    /** Only tiles currently visible are reachable with the arrows. */
+    const visibleTriggers = () =>
+      triggers.filter((trigger) => {
+        const item = trigger.closest<HTMLLIElement>('.work__item');
+        return item !== null && !item.hidden;
+      });
+
+    const show = (trigger: HTMLButtonElement) => {
+      const source = trigger.querySelector('img, .placeholder');
+      figure.replaceChildren();
+      if (source) figure.append(source.cloneNode(true));
+      titleEl.textContent = `${trigger.dataset.title} — ${trigger.dataset.category}`;
+
+      // Replay the swap animation. Same remove / reflow / re-add dance as the
+      // filter above — without the reflow the class never leaves the element.
+      figure.classList.remove('is-swapping');
+      void figure.offsetWidth;
+      figure.classList.add('is-swapping');
+    };
+
+    const open = (trigger: HTMLButtonElement) => {
+      lastFocused = trigger;
+      current = visibleTriggers().indexOf(trigger);
+      show(trigger);
+      lightbox.hidden = false;
+      document.body.style.overflow = 'hidden';
+      closeBtn.focus();
+      document.addEventListener('keydown', onKeydown);
+    };
+
+    const close = () => {
+      lightbox.hidden = true;
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', onKeydown);
+      lastFocused?.focus();
+    };
+
+    const step = (delta: number) => {
+      const list = visibleTriggers();
+      if (list.length === 0) return;
+      current = (current + delta + list.length) % list.length;
+      const next = list[current];
+      if (next) show(next);
+    };
+
+    function onKeydown(event: KeyboardEvent) {
+      switch (event.key) {
+        case 'Escape':
+          event.preventDefault();
+          close();
+          break;
+        case 'ArrowLeft':
+          event.preventDefault();
+          step(-1);
+          break;
+        case 'ArrowRight':
+          event.preventDefault();
+          step(1);
+          break;
+        case 'Tab': {
+          // Keep focus inside the dialog.
+          const focusables = [closeBtn!, prevBtn!, nextBtn!];
+          const first = focusables[0]!;
+          const last = focusables[focusables.length - 1]!;
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+          break;
+        }
+      }
+    }
+
+    triggers.forEach((trigger) => {
+      trigger.addEventListener('click', () => open(trigger));
+    });
+
+    closeBtn.addEventListener('click', close);
+    prevBtn.addEventListener('click', () => step(-1));
+    nextBtn.addEventListener('click', () => step(1));
+  }
+</script>

@@ -1,0 +1,180 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BUSINESS } from '../config';
+
+/**
+ * Covers what the booking form actually collects and where it actually goes
+ * (Netlify Forms). Keep this in step with BookingForm.astro — if a field is added
+ * there, it belongs in the list below.
+ */
+const title = 'Privacy | Angel Heart Tattoo & Piercing Studio, Rotherham';
+const description =
+  'How Angel Heart Tattoo & Piercing Studio in Rotherham handles the information you send through the booking form.';
+---
+
+<BaseLayout title={title} description={description} path="/privacy">
+  <section class="band band-warm privacy">
+    <div class="container-page">
+      <p class="eyebrow privacy__eyebrow">Privacy</p>
+      <h1 class="privacy__title">What we do with your details.</h1>
+      <p class="privacy__lead">
+        Short version: we use what you send us to answer your enquiry and book you in.
+        We don't sell it, and we don't send marketing you didn't ask for.
+      </p>
+
+      <div class="privacy__flag" role="note">
+        <p class="eyebrow privacy__flag-label">Provisional &mdash; needs sign-off</p>
+        <p>
+          The retention periods below are placeholders. Before launch this should be
+          checked against the ICO's own small-business checklist, and needs the
+          registered data-controller name and address plus an ICO registration number
+          if one applies.
+        </p>
+      </div>
+
+      <div class="prose privacy__body">
+        <h2>Who we are</h2>
+        <p>
+          {BUSINESS.name}, {BUSINESS.address.full}. You can reach us on{' '}
+          <a href={`tel:${BUSINESS.phoneHref}`}>{BUSINESS.phoneDisplay}</a> or at{' '}
+          <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a>.
+        </p>
+
+        <h2>What the booking form collects</h2>
+        <p>When you send an enquiry through this website, we receive:</p>
+        <ul>
+          <li>Your name, email address and phone number, if you give it</li>
+          <li>What you're after &mdash; tattoo or piercing, and the type of work</li>
+          <li>
+            Your description of the idea, style, placement, approximate size, colour
+            preference, and anything you tell us about existing work or scarring in that
+            area
+          </li>
+          <li>Any reference images you attach</li>
+          <li>Your preferred days and times, and your budget range</li>
+          <li>Whether it's your first tattoo</li>
+          <li>Your confirmation that you're 18 or over</li>
+          <li>How you heard about us</li>
+        </ul>
+        <p>
+          Only your name, email, a description of the idea and the over-18 confirmation
+          are required. Everything else is optional &mdash; leave out anything you'd
+          rather not send.
+        </p>
+
+        <h2>Why we need it</h2>
+        <p>
+          To reply to you, to work out whether we can do what you're asking, to quote for
+          it, and to book you in. That's it. The legal basis is our legitimate interest
+          in answering an enquiry you chose to send us.
+        </p>
+        <p>
+          If you tell us about scarring or existing work, we use it purely to judge what
+          is possible on that part of the body.
+        </p>
+
+        <h2>Where it goes</h2>
+        <p>
+          The form is handled by <strong>Netlify</strong>, who host this website. Your
+          submission is stored in their form dashboard and emailed to the studio. Netlify
+          processes it on our behalf as a data processor; their own privacy notice covers
+          how they handle it.
+        </p>
+        <p>We don't pass your details to anyone else, and we never sell them.</p>
+
+        <h2>How long we keep it</h2>
+        <p>
+          Enquiries that don't turn into a booking are deleted after{' '}
+          <strong>12 months</strong>. If you become a client, your consent form and the
+          record of what was done are kept for <strong>7 years</strong>, which is what
+          our insurer and the council's registration scheme require.
+        </p>
+        <p>
+          Reference images you send are deleted once the piece is finished, unless you
+          have told us we can keep them.
+        </p>
+        <p class="privacy__provisional">
+          These retention periods are provisional and need confirming before launch.
+        </p>
+
+        <h2>Cookies and tracking</h2>
+        <p>
+          This site sets no cookies of its own and runs no analytics or advertising
+          trackers.
+        </p>
+        <p>
+          The map on the Visit page is embedded from Google Maps and only loads when you
+          scroll down to it. Once it loads, Google may set its own cookies &mdash; that's
+          Google's, not ours. Google Fonts are loaded from Google's servers, which means
+          your browser makes a request to them.
+        </p>
+
+        <h2>Your rights</h2>
+        <p>
+          You can ask us what we hold about you, ask us to correct it, or ask us to delete
+          it. Ring the studio or email{' '}
+          <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a> and we'll sort it.
+        </p>
+        <p>
+          If you're not happy with how we've handled your information, you can complain to
+          the Information Commissioner's Office at{' '}
+          <a href="https://ico.org.uk/" rel="noopener">ico.org.uk</a>.
+        </p>
+      </div>
+
+      <a class="btn btn-primary btn-on-warm privacy__back" href="/">Back to the site</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .privacy {
+    padding-top: clamp(7rem, 14vh, 10rem);
+  }
+
+  .privacy__eyebrow {
+    color: var(--color-ember);
+    margin-bottom: 1rem;
+  }
+
+  .privacy__title {
+    font-size: var(--text-h2);
+    line-height: 1.08;
+    margin-bottom: 1.25rem;
+  }
+
+  .privacy__lead {
+    font-size: var(--text-lead);
+    max-width: 60ch;
+    margin-bottom: 2rem;
+  }
+
+  .privacy__flag {
+    border: 1px dashed var(--color-stone);
+    padding: 1.25rem;
+    max-width: 68ch;
+    margin-bottom: 2.5rem;
+  }
+
+  .privacy__flag-label {
+    color: var(--color-ember-dark);
+    margin-bottom: 0.5rem;
+  }
+
+  .privacy__flag p {
+    font-size: var(--text-small);
+    color: var(--color-ink-700);
+  }
+
+  .privacy__provisional {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.06em;
+    line-height: 1.6;
+    color: var(--color-stone);
+  }
+
+  .privacy__back {
+    margin-top: 2.5rem;
+  }
+</style>

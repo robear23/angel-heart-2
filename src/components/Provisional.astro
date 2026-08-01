@@ -1,0 +1,52 @@
+---
+/**
+ * The visible half of the placeholder seam (see src/config.ts).
+ *
+ * Replaces the dashed "TODO" boxes that used to sit in the middle of finished
+ * sections. Those read as an unfinished website; this reads as a studio being
+ * careful about what it states. Same information, and the client can still find
+ * every one of them by searching the repo for `Provisional`.
+ *
+ * Deliberately quiet: mono micro-label, an ember dot, no border, no background.
+ * It should be legible to someone looking for it and near-invisible to someone
+ * scanning the page for a phone number.
+ */
+interface Props {
+  /** What specifically is unconfirmed. Completes "…to be confirmed". */
+  note?: string;
+  class?: string;
+}
+
+const { note = 'to be confirmed with the studio', class: className } = Astro.props;
+---
+
+<p class:list={['provisional', 'eyebrow', className]} data-placeholder>
+  <span class="provisional__dot" aria-hidden="true"></span>
+  <span>Provisional &mdash; {note}</span>
+</p>
+
+<style>
+  .provisional {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin-top: 0.85rem;
+    color: var(--color-stone);
+    max-width: 56ch;
+  }
+
+  .provisional__dot {
+    flex: none;
+    width: 0.4rem;
+    height: 0.4rem;
+    background-color: var(--color-ember);
+    /* Sits on the text baseline rather than the line box, so it reads as a mark
+       in the sentence rather than a bullet in a list. */
+    transform: translateY(-0.1rem);
+  }
+
+  /* Stone is a warm-ground colour; on ink it does not clear AA. */
+  :global(.band-dark) .provisional {
+    color: var(--color-clay);
+  }
+</style>

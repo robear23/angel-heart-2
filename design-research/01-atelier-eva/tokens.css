@@ -1,0 +1,174 @@
+/* ============================================================
+   Design Identity — Atelier Eva
+   Source: https://www.ateliereva.com/
+   Extracted: 2026-07-30
+   Aesthetic: Editorial (luxury gallery / spa)
+   Platform: Squarespace 7.1
+   ============================================================ */
+
+/* Matrix II is a licensed Adobe Fonts (Emigre) face — supply your own kit id.
+   Free substitutes with similar wedge-serif contrast: Zilla Slab, Newsreader, Bitter. */
+/* @import url("https://use.typekit.net/YOUR_KIT_ID.css"); */
+@import url("https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;600;700&display=swap");
+
+:root {
+
+  /* ── Colors: Brand ─────────────────────────────────────── */
+  --color-primary:       #B27659; /* terracotta — hsl(19.6,36.6%,52.4%) */
+  --color-primary-dark:  #804834; /* hsl(15.8,42.2%,35.3%) */
+  --color-primary-light: #EDDCD5; /* hsl(17.5,40%,88.2%) */
+  --color-secondary:     #CCAD99; /* clay — the nav bar */
+  --color-accent:        #000000; /* black is the accent AND a surface */
+
+  /* ── Colors: Neutral Scale ──────────────────────────────── */
+  /* True greys — for TEXT only. Backgrounds come from the warm Surface set. */
+  --color-neutral-50:  #FAFAFA;
+  --color-neutral-100: #F6F6F6;
+  --color-neutral-200: #E7E7E7;
+  --color-neutral-300: #D0D0D0;
+  --color-neutral-400: #C4C4C4;
+  --color-neutral-500: #797979;
+  --color-neutral-600: #6E6E6E;
+  --color-neutral-700: #3E3E3E;
+  --color-neutral-800: #272727;
+  --color-neutral-900: #0E0E0E;
+
+  /* ── Colors: Semantic ───────────────────────────────────── */
+  --color-success: #16A34A; /* inferred */
+  --color-warning: #D97706; /* inferred */
+  --color-error:   #F0523D;
+  --color-info:    #00B2FF;
+
+  /* ── Colors: Surface — the heart of the identity ────────── */
+  --color-surface:         #FBF3EE; /* warm cream  hsl(23.1,61.9%,95.9%) */
+  --color-surface-raised:  #E7DCD5; /* warm greige hsl(23.3,27.3%,87.1%) */
+  --color-surface-clay:    #CCAD99; /* clay        hsl(23.5,33.3%,70%)   */
+  --color-surface-inverse: #000000; /* cinematic sections */
+  --color-surface-overlay: #FFFFFF;
+
+  /* ── Typography: Font Families ──────────────────────────── */
+  --font-heading: 'matrix-ii', 'Zilla Slab', Georgia, serif;
+  --font-body:    'Arimo', Helvetica, Arial, sans-serif;
+  --font-mono:    ui-monospace, SFMono-Regular, Menlo, monospace; /* inferred */
+
+  /* ── Typography: Font Sizes ─────────────────────────────── */
+  --text-xs:   0.75rem;   /* 12px */
+  --text-sm:   0.875rem;  /* 14px */
+  --text-base: 1rem;      /* 16px — --base-font-size */
+  --text-lg:   1.125rem;  /* 18px */
+  --text-xl:   1.5rem;    /* 24px — site title */
+  --text-2xl:  1.875rem;  /* 30px */
+  --text-3xl:  2.375rem;  /* 38px */
+  --text-4xl:  3rem;      /* 48px */
+  --text-5xl:  4rem;      /* 64px — hero */
+  --text-6xl:  5rem;      /* 80px */
+
+  /* ── Typography: Font Weights ───────────────────────────── */
+  --font-normal:    400;  /* body */
+  --font-medium:    500;
+  --font-semibold:  600;
+  --font-bold:      700;  /* ALL headings */
+  --font-extrabold: 800;
+
+  /* ── Typography: Line Heights ───────────────────────────── */
+  --leading-tight:   1.1;
+  --leading-snug:    1.25;
+  --leading-normal:  1.5;
+  --leading-relaxed: 1.6;
+
+  /* ── Typography: Letter Spacing ─────────────────────────── */
+  --tracking-tight:  -0.03em; /* every heading */
+  --tracking-snug:   -0.01em;
+  --tracking-normal: 0em;
+  --tracking-wide:   0.05em;  /* uppercase button labels */
+  --tracking-wider:  0.08em;  /* nav CTA */
+
+  /* ── Spacing ────────────────────────────────────────────── */
+  --space-px: 1px;
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;  /* button horizontal padding */
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+
+  /* ── Border Radius — sharp by intent ────────────────────── */
+  --radius-none: 0;      /* the default for buttons, cards, images */
+  --radius-sm:   2px;    /* tags, nav CTA */
+  --radius-md:   5px;    /* form fields */
+  --radius-lg:   8px;    /* inferred */
+  --radius-xl:   12px;   /* inferred */
+  --radius-2xl:  16px;   /* inferred */
+  --radius-full: 9999px; /* avatars only */
+
+  /* ── Border Widths ──────────────────────────────────────── */
+  --border-hairline: 1px;
+  --border-button:   2px;
+
+  /* ── Shadows — the source uses none ─────────────────────── */
+  --shadow-none:  none;
+  --shadow-sm:    0 1px 3px 0 rgba(0,0,0,0.10), 0 1px 2px -1px rgba(0,0,0,0.10);   /* inferred */
+  --shadow-md:    0 4px 6px -1px rgba(0,0,0,0.10), 0 2px 4px -2px rgba(0,0,0,0.10); /* inferred */
+  --shadow-lg:    0 10px 15px -3px rgba(0,0,0,0.10), 0 4px 6px -4px rgba(0,0,0,0.10); /* inferred */
+  --shadow-xl:    0 20px 25px -5px rgba(0,0,0,0.10), 0 8px 10px -6px rgba(0,0,0,0.10); /* inferred */
+  --shadow-inner: inset 0 2px 4px 0 rgba(0,0,0,0.06); /* inferred */
+
+  /* ── Motion ─────────────────────────────────────────────── */
+  --duration-instant: 75ms;  /* inferred */
+  --duration-fast:    150ms;
+  --duration-normal:  200ms;
+  --duration-slow:    300ms; /* signature: button inversion */
+
+  --ease-out:    cubic-bezier(0.33, 1, 0.68, 1); /* the site's own --fx-ease-out */
+  --ease-in:     cubic-bezier(0.4, 0, 1, 1);     /* inferred */
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);   /* inferred */
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1); /* NOT used by source — avoid */
+
+  /* ── Layout ─────────────────────────────────────────────── */
+  --container-max:  1440px;
+  --breakpoint-sm:  640px;  /* inferred */
+  --breakpoint-md:  768px;  /* the only real breakpoint */
+  --breakpoint-lg:  1024px; /* inferred */
+  --breakpoint-xl:  1280px; /* inferred */
+}
+
+/* ── Dark Mode ────────────────────────────────────────────────
+   The source has NO prefers-color-scheme support and no [data-theme]
+   toggle — black is an authored section colour, not a user mode.
+   The block below is a recommended inversion, not an extraction. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-surface:        #0E0E0E; /* inferred */
+    --color-surface-raised: #1A1A1A; /* inferred */
+    --color-neutral-900:    #FBF3EE; /* warm cream text — never pure white */
+    --color-neutral-600:    #A8A19C; /* inferred */
+    --color-primary:        #C68A6B; /* terracotta lifted ~8% for dark contrast */
+  }
+}
+
+/* ── Signature Component: the inverting outline button ──────── */
+.btn-primary {
+  background-color: #FFFFFF;
+  color: #000000;
+  border: var(--border-button) solid #000000;
+  border-radius: var(--radius-none);
+  padding: 10px var(--space-5);
+  font-family: var(--font-body);
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  display: inline-block;
+  text-align: center;
+  transition: all var(--duration-slow) ease;
+}
+.btn-primary:hover {
+  background-color: #000000;
+  color: #FFFFFF;
+}

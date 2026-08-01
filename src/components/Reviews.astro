@@ -1,0 +1,196 @@
+---
+import Provisional from './Provisional.astro';
+import { BUSINESS } from '../config';
+
+/**
+ * The 98% / 224 figures are client-supplied and are stated as plain copy.
+ *
+ * The three quotes below are SAMPLE COPY, filling the layout until Dave sends real
+ * reviews. Two rules held while writing them, and both should hold for anyone
+ * editing this file:
+ *
+ *   1. No invented people. The attribution line says "sample review", it does not
+ *      say "Sarah from Rotherham". A fabricated name attached to a fabricated
+ *      opinion is a fake testimonial no matter how small the type is.
+ *   2. No rating schema. `aggregateRating` stays out of the JSON-LD until the
+ *      review platform is confirmed — see lib/schema.ts.
+ *
+ * Replacing these means pasting real text and swapping the attribution for the
+ * reviewer's first name and platform. See QUESTIONS-FOR-CLIENT.md #5.
+ */
+const stats = [
+  { value: BUSINESS.proof.recommendationRate, label: 'Recommendation rate' },
+  { value: String(BUSINESS.proof.reviewCount), label: 'Reviews' },
+  { value: `${BUSINESS.yearsExperience}+`, label: 'Years in Rotherham' },
+  { value: BUSINESS.proof.socialFollowers, label: 'Followers' },
+];
+
+const sampleReviews = [
+  {
+    quote:
+      'Been coming here for years and wouldn’t go anywhere else. Dave talks you through it properly, tells you straight if something won’t work, and the place is spotless. Free parking outside is a bonus.',
+    context: 'Custom piece',
+  },
+  {
+    quote:
+      'First tattoo at 42 and I was terrified. He took his time, showed me the stencil, moved it twice until I was happy, and it didn’t hurt half as much as I’d built it up to. Already planning the next one.',
+    context: 'First tattoo',
+  },
+  {
+    quote:
+      'Had an old faded piece from the nineties reworked. Honestly didn’t think much could be done with it — it looks like a completely different tattoo now. Fair price too.',
+    context: 'Restoration',
+  },
+];
+---
+
+<section class="band band-dark" id="reviews">
+  <div class="container-page">
+    <p class="eyebrow reviews__eyebrow">What people say</p>
+
+    <h2 class="reviews__headline">
+      <span class="reviews__figure">{BUSINESS.proof.recommendationRate}</span>{' '}
+      of {BUSINESS.proof.reviewCount} people recommend Angel Heart.
+    </h2>
+
+    {/* data-countup replays the last stretch of a figure that is already correct
+        in the HTML — nothing is generated at runtime, so no-JS readers and search
+        engines see the true number, and reduced-motion skips the count entirely. */}
+    <dl class="reviews__stats" data-reveal-group>
+      {
+        stats.map((stat) => (
+          <div class="reviews__stat" data-reveal="up">
+            <dt class="eyebrow reviews__stat-label">{stat.label}</dt>
+            <dd class="reviews__stat-value" data-countup>
+              {stat.value}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <ul class="reviews__grid" data-reveal-group>
+      {
+        sampleReviews.map((review) => (
+          <li class="reviews__card" data-reveal="up" data-placeholder>
+            <span class="reviews__mark" aria-hidden="true">
+              &ldquo;
+            </span>
+            <blockquote class="reviews__quote">
+              <p>{review.quote}</p>
+            </blockquote>
+            <footer class="eyebrow reviews__attribution">
+              {review.context} &middot; sample review
+            </footer>
+          </li>
+        ))
+      }
+    </ul>
+
+    {/* Wrapped rather than styled through a class prop — scoped styles belong to
+        the component that renders the element, so reaching into Provisional from
+        here would be relying on the scope hash surviving the boundary. */}
+    <div class="reviews__note">
+      <Provisional note="the three quotes above are sample copy, standing in until the studio supplies real reviews" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .reviews__eyebrow {
+    color: var(--color-ember);
+    margin-bottom: 1rem;
+  }
+
+  .reviews__headline {
+    font-size: var(--text-h2);
+    line-height: 1.08;
+    max-width: 18ch;
+    margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .reviews__figure {
+    color: var(--color-ember);
+  }
+
+  .reviews__stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    padding-block: 2rem;
+    border-top: 1px solid var(--color-gold);
+    border-bottom: 1px solid var(--color-gold);
+    margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  @media (min-width: 768px) {
+    .reviews__stats {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .reviews__stat-label {
+    color: var(--color-clay);
+    margin-bottom: 0.5rem;
+  }
+
+  .reviews__stat-value {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    /* Fixed-width digits so a counting figure cannot jitter as it climbs. */
+    font-variant-numeric: tabular-nums;
+  }
+
+  .reviews__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 900px) {
+    .reviews__grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .reviews__card {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-ink-800);
+    border-top: 2px solid var(--color-ember);
+    padding: 1.5rem;
+  }
+
+  /* Fraunces' open quote, oversized and clipped by the padding — a mark, not a
+     graphic. Gold is allowed here because it is a small mark, never a fill. */
+  .reviews__mark {
+    font-family: var(--font-display);
+    font-size: 3.5rem;
+    line-height: 0.6;
+    color: var(--color-gold);
+    margin-bottom: 0.75rem;
+  }
+
+  .reviews__quote {
+    flex: 1;
+  }
+
+  .reviews__quote p {
+    color: var(--color-bone);
+    font-size: var(--text-small);
+  }
+
+  .reviews__attribution {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-gold) 40%, transparent);
+    color: var(--color-clay);
+  }
+
+  .reviews__note {
+    margin-top: 2rem;
+  }
+</style>

@@ -1,0 +1,192 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BUSINESS } from '../config';
+
+/**
+ * IMPORTANT — this page is scaffolded, not finished.
+ *
+ * Aftercare is health advice. Publishing generic internet aftercare under a studio's
+ * name is exactly the failure mode the brief warns about: it reads as Dave's
+ * instructions, but it is not, and bad aftercare causes real infections.
+ *
+ * The structure below is correct and ready. The guidance inside it is marked as
+ * general and provisional, and must be replaced with Dave's own wording before
+ * launch. See QUESTIONS-FOR-CLIENT.md #10.
+ */
+const title = 'Aftercare | Angel Heart Tattoo & Piercing Studio, Rotherham';
+const description =
+  'How to look after a new tattoo or piercing from Angel Heart Tattoo & Piercing Studio in Clifton, Rotherham.';
+---
+
+<BaseLayout title={title} description={description} path="/aftercare">
+  <section class="band band-warm aftercare">
+    <div class="container-page">
+      <p class="eyebrow aftercare__eyebrow">Aftercare</p>
+      <h1 class="aftercare__title">Looking after it.</h1>
+      <p class="aftercare__lead">
+        How a tattoo or a piercing heals is mostly down to what happens in the first
+        couple of weeks. You'll be talked through all of this in the studio and given it
+        in writing before you leave &mdash; this page is here so you can find it again
+        later.
+      </p>
+
+      {/* This flag stays loud, unlike the rest of the site's placeholders.
+          Aftercare is health advice: the failure mode is not an out-of-date price,
+          it is someone treating an infection as normal because a website told them
+          it was. Keep it prominent until Dave's own wording replaces the guidance
+          below wholesale. See QUESTIONS-FOR-CLIENT.md #8. */}
+      <div class="aftercare__flag" role="note">
+        <p class="eyebrow aftercare__flag-label">Provisional guidance</p>
+        <p>
+          The advice below is <strong>general</strong> and stands in until Dave's own
+          instructions replace it. <strong>What you were told in the studio always takes
+          priority over this page</strong>, and if anything looks or feels wrong, ring
+          <a href={`tel:${BUSINESS.phoneHref}`}>{BUSINESS.phoneDisplay}</a> or see a
+          pharmacist or GP.
+        </p>
+      </div>
+
+      <div class="prose aftercare__body">
+        <h2>Tattoo aftercare</h2>
+
+        <h3>The first 24 hours</h3>
+        <p>
+          Leave the covering on for as long as you were told to &mdash; that time varies
+          depending on what was used, so go by what you were told in the studio rather
+          than by anything you read online.
+        </p>
+        <p>
+          When it comes off, wash the tattoo gently with clean hands and unperfumed soap,
+          rinse, and pat it dry with something clean. Do not rub it.
+        </p>
+
+        <h3>The first two weeks</h3>
+        <ul>
+          <li>Wash it gently twice a day and keep it clean.</li>
+          <li>Moisturise thinly with whatever you were given or told to use. Thin. Not slathered.</li>
+          <li>Do not pick it, scratch it, or peel any flaking skin off.</li>
+          <li>No swimming pools, baths, saunas or soaking it. Showers are fine.</li>
+          <li>Keep it out of direct sun. Once healed, sunscreen is what keeps it looking sharp.</li>
+          <li>Wear something loose over it so it is not being rubbed all day.</li>
+        </ul>
+
+        <h3>What's normal, and what isn't</h3>
+        <p>
+          Some redness, swelling, warmth and flaking in the first few days is normal. A
+          bit of ink coming off on your clothes or in the shower is normal too.
+        </p>
+        <p>
+          <strong>Get it looked at</strong> if you get spreading redness, heat, throbbing
+          pain that is getting worse rather than better, pus, or a temperature. Ring the
+          studio, and see a doctor or pharmacist if you are at all worried &mdash; that is
+          not an overreaction, and nobody here will think less of you for it.
+        </p>
+
+        <h2>Piercing aftercare</h2>
+
+        <h3>Every day, until it's healed</h3>
+        <ul>
+          <li>Clean it as instructed, usually with sterile saline. Twice a day is typical.</li>
+          <li>Do not twist, turn or fiddle with the jewellery. This is the big one.</li>
+          <li>Always wash your hands before touching anywhere near it.</li>
+          <li>Leave the jewellery in. Taking it out early can close the channel in hours.</li>
+          <li>Keep make-up, hair products and perfume off it.</li>
+          <li>No swimming pools or open water until it has healed.</li>
+        </ul>
+
+        <h3>Healing times</h3>
+        <p>
+          These vary enormously. A lobe can settle in six to eight weeks; cartilage
+          piercings such as a helix or conch commonly take six months to a year, and
+          sometimes longer. A piercing that looks healed on the outside often is not
+          healed underneath &mdash; which is why changing jewellery too early causes so
+          many problems.
+        </p>
+        <p>
+          As a rough guide, and provisional until Dave confirms his own figures:
+        </p>
+        <ul>
+          <li><strong>Earlobe</strong> — 6 to 8 weeks, downsize at around 6 weeks</li>
+          <li><strong>Helix, tragus, conch, daith</strong> — 6 to 12 months, downsize at 8 to 12 weeks</li>
+          <li><strong>Nostril</strong> — 4 to 6 months</li>
+          <li><strong>Septum</strong> — 6 to 8 weeks</li>
+          <li><strong>Navel</strong> — 6 to 12 months</li>
+          <li><strong>Surface and microdermal</strong> — 3 to 6 months, and they need checking</li>
+        </ul>
+        <p>
+          Clean with <strong>sterile saline</strong> (0.9% sodium chloride, nothing else
+          added). Not surgical spirit, not tea tree oil, not salt stirred into tap water
+          &mdash; all three do more harm than good on a healing piercing.
+        </p>
+
+        <h3>Downsizing</h3>
+        <p>
+          You are fitted with a longer bar to leave room for swelling. Once that has gone
+          down, come back and it gets swapped for a shorter one. There is no charge for
+          the fitting. It is worth the trip: an over-long bar is what catches on things,
+          migrates, and leaves a piercing sitting at an angle.
+        </p>
+
+        <h2>Still not sure?</h2>
+        <p>
+          Ring the studio on <a href={`tel:${BUSINESS.phoneHref}`}>{BUSINESS.phoneDisplay}</a>{' '}
+          or call in. You can bring a healing tattoo or piercing back to be looked at any
+          time &mdash; there's no charge for that and it's far better than worrying about it.
+        </p>
+      </div>
+
+      <a class="btn btn-primary btn-on-warm aftercare__back" href="/">Back to the site</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .aftercare {
+    padding-top: clamp(7rem, 14vh, 10rem);
+  }
+
+  .aftercare__eyebrow {
+    color: var(--color-ember);
+    margin-bottom: 1rem;
+  }
+
+  .aftercare__title {
+    font-size: var(--text-h2);
+    line-height: 1.08;
+    margin-bottom: 1.25rem;
+  }
+
+  .aftercare__lead {
+    font-size: var(--text-lead);
+    max-width: 60ch;
+    margin-bottom: 2rem;
+  }
+
+  .aftercare__flag {
+    border: 1px dashed var(--color-stone);
+    padding: 1.25rem;
+    max-width: 68ch;
+    margin-bottom: 2.5rem;
+  }
+
+  .aftercare__flag-label {
+    color: var(--color-ember-dark);
+    margin-bottom: 0.5rem;
+  }
+
+  .aftercare__flag p {
+    font-size: var(--text-small);
+    color: var(--color-ink-700);
+  }
+
+  .aftercare__flag a {
+    color: var(--color-ink-800);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-color: var(--color-ember);
+  }
+
+  .aftercare__back {
+    margin-top: 2.5rem;
+  }
+</style>

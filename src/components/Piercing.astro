@@ -1,0 +1,238 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Provisional from './Provisional.astro';
+import { BUSINESS } from '../config';
+
+const { piercing, piercingAgePolicy } = BUSINESS;
+
+/**
+ * Equal billing — piercing is in the business name, and all three reference sites
+ * make it invisible. Giving it a real section is a genuine differentiator.
+ */
+const groups = [
+  {
+    name: 'Ear',
+    items: 'Lobe · Second and third lobe · Helix · Forward helix · Tragus · Conch · Daith · Industrial',
+  },
+  {
+    name: 'Face',
+    items: 'Nostril · Septum · Eyebrow · Lip · Labret · Medusa',
+  },
+  {
+    name: 'Body',
+    items: 'Navel · Nipple · Surface and microdermal',
+  },
+];
+---
+
+<section class="band band-linen" id="piercing">
+  <div class="container-page">
+    <SectionHeading
+      eyebrow="Piercing"
+      heading="It's in the name for a reason."
+      lead="Rotherham's longest-serving piercer, working in the same room as the tattoo studio. Needle only, never a gun — a gun crushes tissue and cannot be properly sterilised."
+    />
+
+    <div class="piercing__layout" data-reveal-group>
+      <div class="piercing__panel" data-reveal="up">
+        <dl class="piercing__groups" data-reveal-group>
+          {
+            groups.map((group) => (
+              <div class="piercing__group" data-reveal="up">
+                <dt class="eyebrow piercing__group-name">{group.name}</dt>
+                <dd class="piercing__group-items">{group.items}</dd>
+              </div>
+            ))
+          }
+        </dl>
+
+        <div class="piercing__notes">
+          <h3 class="piercing__notes-title">Prices</h3>
+          <dl class="piercing__prices" data-reveal-group>
+            {
+              piercing.prices.map((price) => (
+                <div class="piercing__price" data-reveal="up">
+                  <dt class="piercing__price-name">{price.name}</dt>
+                  <dd class="piercing__price-from">from {price.from}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <p class="eyebrow piercing__price-note">{piercing.priceNote}</p>
+          {piercing.provisional && <Provisional note="indicative prices, not yet confirmed by the studio" />}
+
+          <h3 class="piercing__notes-title piercing__notes-title--spaced">Jewellery</h3>
+          <p class="piercing__copy">{piercing.jewellery}</p>
+
+          <h3 class="piercing__notes-title piercing__notes-title--spaced">Age and ID</h3>
+          <p class="piercing__copy">{piercingAgePolicy.copy}</p>
+          {
+            piercingAgePolicy.provisional && (
+              <Provisional note="piercing age policy to be confirmed by the studio" />
+            )
+          }
+
+          <h3 class="piercing__notes-title piercing__notes-title--spaced">
+            Before you come in
+          </h3>
+          <ul class="piercing__notes-list">
+            <li>Eat something first. Most people who feel faint have skipped a meal.</li>
+            <li>Bring photo ID.</li>
+            <li>
+              Healing times vary a lot &mdash; a lobe settles in weeks, cartilage can take
+              the best part of a year. You'll be told what to expect for yours.
+            </li>
+            <li>
+              Aftercare is talked through and written down before you leave, and you can
+              come back to have it checked at any point.
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="piercing__media" data-reveal="scale">
+        <img
+          src="/media/piercing-jewellery.avif"
+          alt="High quality titanium and gold body piercing jewellery display"
+          width="1600"
+          height="2000"
+          loading="lazy"
+          decoding="async"
+          style="aspect-ratio: 4 / 5; width: 100%; object-fit: cover;"
+        />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .piercing__layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2rem, 5vw, 3.5rem);
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .piercing__layout {
+      grid-template-columns: 1.3fr 0.7fr;
+    }
+  }
+
+  .piercing__groups {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .piercing__group {
+    position: relative;
+    border-top: 1px solid var(--color-gold);
+    padding-top: 0.9rem;
+  }
+
+  /* Matches the Services list: the gold hairline lights to ember, drawn in. */
+  .piercing__group::before {
+    content: '';
+    position: absolute;
+    inset-block-start: -1px;
+    inset-inline: 0;
+    height: 1px;
+    background-color: var(--color-ember);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--duration-normal) var(--ease-out);
+  }
+
+  .piercing__group:hover::before {
+    transform: scaleX(1);
+  }
+
+  .piercing__media {
+    overflow: hidden;
+  }
+
+  .piercing__media img {
+    display: block;
+    transition: transform 700ms var(--ease-out);
+  }
+
+  .piercing__media:hover img {
+    transform: scale(1.03);
+  }
+
+  .piercing__group-name {
+    color: var(--color-ember-dark);
+    margin-bottom: 0.35rem;
+  }
+
+  .piercing__group-items {
+    color: var(--color-ink-700);
+    max-width: 48ch;
+  }
+
+  .piercing__notes-title {
+    font-size: var(--text-h4);
+    margin-bottom: 0.85rem;
+  }
+
+  .piercing__notes-title--spaced {
+    margin-top: 2.25rem;
+  }
+
+  .piercing__copy {
+    color: var(--color-ink-700);
+    font-size: var(--text-small);
+    max-width: 56ch;
+  }
+
+  /* ---- Price list -------------------------------------------------------- */
+
+  .piercing__prices {
+    display: grid;
+    gap: 0;
+    max-width: 30rem;
+  }
+
+  .piercing__price {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 0.5rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-gold) 55%, transparent);
+  }
+
+  .piercing__price:last-child {
+    border-bottom: 1px solid color-mix(in srgb, var(--color-gold) 55%, transparent);
+  }
+
+  .piercing__price-name {
+    font-size: var(--text-small);
+    color: var(--color-ink-700);
+  }
+
+  .piercing__price-from {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.06em;
+    color: var(--color-ember-dark);
+    white-space: nowrap;
+  }
+
+  .piercing__price-note {
+    margin-top: 0.85rem;
+    color: var(--color-stone);
+  }
+
+  .piercing__notes-list {
+    display: grid;
+    gap: 0.6rem;
+    list-style: disc;
+    padding-left: 1.25rem;
+    color: var(--color-ink-700);
+    font-size: var(--text-small);
+    max-width: 56ch;
+  }
+
+</style>

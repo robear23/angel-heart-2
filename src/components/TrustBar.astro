@@ -1,0 +1,70 @@
+---
+import { BUSINESS } from '../config';
+
+/**
+ * The highest-value 60px on the page: five proof points, no decoration,
+ * immediately under the hero.
+ */
+const points = [
+  `${BUSINESS.yearsExperience}+ years`,
+  `${BUSINESS.proof.recommendationRate} recommended`,
+  `${BUSINESS.proof.reviewCount} reviews`,
+  'Free parking',
+  'Walk-ins welcome',
+];
+---
+
+<section class="band-clay trust-bar" aria-label="Why people choose Angel Heart">
+  <div class="container-page">
+    <ul class="trust-bar__list" data-reveal-group>
+      {
+        points.map((point) => (
+          <li class="eyebrow trust-bar__item" data-reveal="up">
+            {point}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .trust-bar {
+    padding-block: 1.25rem;
+    /* Tight and quick: this bar is 60px of proof, not a moment to dwell on. */
+    --reveal-stagger: 55ms;
+    --duration-reveal: 500ms;
+    --reveal-shift: 0.75rem;
+  }
+
+  .trust-bar__list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem 1.5rem;
+  }
+
+  .trust-bar__item {
+    color: var(--color-ink-900);
+    padding-block: 0.35rem;
+  }
+
+  /* Gold hairlines between items — only from the row where they read correctly. */
+  @media (min-width: 900px) {
+    .trust-bar__list {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0;
+    }
+
+    .trust-bar__item + .trust-bar__item {
+      border-left: 1px solid color-mix(in srgb, var(--color-gold) 75%, transparent);
+      padding-left: clamp(1rem, 3vw, 2.5rem);
+      margin-left: clamp(1rem, 3vw, 2.5rem);
+    }
+
+    .trust-bar__item {
+      flex: 1;
+    }
+  }
+</style>

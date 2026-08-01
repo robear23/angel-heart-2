@@ -1,0 +1,198 @@
+---
+import SectionHeading from './SectionHeading.astro';
+
+/**
+ * Tattooing and piercing get equal weight — piercing is in the business name and
+ * every competing studio buries it.
+ */
+const services = [
+  {
+    eyebrow: 'Tattooing',
+    title: 'Custom work, flash, cover-ups and restoration.',
+    image: {
+      src: '/media/service-tattoo.avif',
+      alt: 'Tattoo artist hands applying intricate black linework tattoo',
+      ratio: '3 / 2',
+    },
+    items: [
+      {
+        name: 'Custom tattoos',
+        copy: 'Bring an idea, a photo, or just a rough thought. Dave draws it up with you before anything touches skin.',
+      },
+      {
+        name: 'Traditional and flash',
+        copy: 'Old-school bold line and solid colour, plus a wall of flash you can pick straight off if you want something the same day.',
+      },
+      {
+        name: 'Cover-ups',
+        copy: "Work you'd rather not look at any more. Bring it in and we'll tell you honestly what can be done with it.",
+      },
+      {
+        name: 'Restoration',
+        copy: 'Old pieces that have faded, blown out or gone soft. Reworked, sharpened and brought back.',
+      },
+    ],
+  },
+  {
+    eyebrow: 'Piercing',
+    title: "Professional body piercing by Rotherham's longest-serving piercer.",
+    image: {
+      src: '/media/service-piercing.avif',
+      alt: 'Sterile piercing station with medical-grade titanium jewellery setup',
+      ratio: '3 / 2',
+    },
+    items: [
+      {
+        name: 'Ear and lobe',
+        copy: 'Lobes, helix, tragus, conch, industrial. Needle only — never a gun.',
+      },
+      {
+        name: 'Facial',
+        copy: 'Nose, septum, eyebrow, lip and labret, done properly and placed to suit your face.',
+      },
+      {
+        name: 'Body',
+        copy: 'Navel, nipple and surface work, with clear aftercare and a healing plan before you leave.',
+      },
+      {
+        name: 'Jewellery and downsizing',
+        copy: 'Implant-grade titanium as standard, fitted at the time of piercing. Downsizing and changes once it has settled, with steel and solid gold available on request.',
+      },
+    ],
+  },
+];
+---
+
+<section class="band band-warm" id="services">
+  <div class="container-page">
+    <SectionHeading
+      eyebrow="What we do"
+      heading="Two trades, one pair of hands."
+      lead="Angel Heart is a tattoo studio and a piercing studio in equal measure — both done by Dave, both done properly, both at fair local prices."
+    />
+
+    <div class="services__grid" data-reveal-group>
+      {
+        services.map((service) => (
+          <article class="services__card" data-reveal="up">
+            {/* Frame clips the hover push-in so the card's geometry never moves. */}
+            <div class="services__frame">
+              <img
+                src={service.image.src}
+                alt={service.image.alt}
+                width="2400"
+                height="1600"
+                loading="lazy"
+                decoding="async"
+                style={`aspect-ratio: ${service.image.ratio}; width: 100%; object-fit: cover;`}
+              />
+            </div>
+
+            <p class="eyebrow services__eyebrow">{service.eyebrow}</p>
+            <h3 class="services__title">{service.title}</h3>
+
+            <dl class="services__list">
+              {service.items.map((item) => (
+                <div class="services__item">
+                  <dt class="services__item-name">{item.name}</dt>
+                  <dd class="services__item-copy">{item.copy}</dd>
+                </div>
+              ))}
+            </dl>
+          </article>
+        ))
+      }
+    </div>
+
+    <p class="services__pricing eyebrow" data-reveal="up">
+      Pricing &mdash; &pound;&pound; &middot; fair local rates &middot; ask for a quote, there's no charge for a chat
+    </p>
+  </div>
+</section>
+
+<style>
+  .services__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  @media (min-width: 900px) {
+    .services__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .services__eyebrow {
+    color: var(--color-ember);
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .services__title {
+    font-size: var(--text-h3);
+    margin-bottom: 1.5rem;
+    max-width: 22ch;
+  }
+
+  .services__list {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  /* The card's photo is the only part that moves; the copy underneath holds still. */
+  .services__frame {
+    overflow: hidden;
+  }
+
+  .services__frame img {
+    display: block;
+    transition: transform 600ms var(--ease-out);
+  }
+
+  .services__card:hover .services__frame img {
+    transform: scale(1.03);
+  }
+
+  .services__item {
+    position: relative;
+    border-top: 1px solid color-mix(in srgb, var(--color-gold) 70%, transparent);
+    padding-top: 0.9rem;
+  }
+
+  /* The gold hairline lights to ember, drawn left to right — transform, not colour. */
+  .services__item::before {
+    content: '';
+    position: absolute;
+    inset-block-start: -1px;
+    inset-inline: 0;
+    height: 1px;
+    background-color: var(--color-ember);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--duration-normal) var(--ease-out);
+  }
+
+  .services__item:hover::before {
+    transform: scaleX(1);
+  }
+
+  .services__item-name {
+    font-family: var(--font-body);
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  .services__item-copy {
+    color: var(--color-ink-700);
+    font-size: var(--text-small);
+    max-width: 44ch;
+  }
+
+  .services__pricing {
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-gold);
+    color: var(--color-stone);
+  }
+</style>

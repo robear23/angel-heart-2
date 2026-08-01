@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import TrustBar from '../components/TrustBar.astro';
+import Studio from '../components/Studio.astro';
+import Services from '../components/Services.astro';
+import Work from '../components/Work.astro';
+import Dave from '../components/Dave.astro';
+import Piercing from '../components/Piercing.astro';
+import Process from '../components/Process.astro';
+import Reviews from '../components/Reviews.astro';
+import BookingForm from '../components/BookingForm.astro';
+import FaqSection from '../components/FaqSection.astro';
+import Visit from '../components/Visit.astro';
+
+const title = 'Angel Heart Tattoo & Piercing Studio | Rotherham — 35 Years';
+const description =
+  "Rotherham's longest-serving tattoo studio. Custom tattooing, cover-ups, restoration and professional body piercing by Dave — 35 years' experience. Walk-ins welcome, free parking, Clifton, Rotherham.";
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path="/"
+  includeSchema
+  transparentNav
+>
+  {/* Band rhythm: dark, clay, warm, warm, dark, warm, linen, warm, dark, dark, warm, dark */}
+  <Hero />
+  <TrustBar />
+  <Studio />
+  <Services />
+  <Work />
+  <Dave />
+  <Piercing />
+  <Process />
+  <Reviews />
+  <BookingForm />
+  <FaqSection />
+  <Visit />
+</BaseLayout>
