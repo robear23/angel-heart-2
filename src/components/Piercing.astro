@@ -8,6 +8,13 @@ const { piercing, piercingAgePolicy } = BUSINESS;
 /**
  * Equal billing — piercing is in the business name, and all three reference sites
  * make it invisible. Giving it a real section is a genuine differentiator.
+ *
+ * LAYOUT — two mirrored rows rather than one tall column beside one photo. The
+ * copy here runs to roughly 1,500px on a desktop, and a single 4:5 image next to
+ * it left about two thirds of the right-hand column empty. Splitting the copy in
+ * half and giving each half its own photo balances both rows, halves the section's
+ * height, and puts a photo in front of a phone reader a third of the way in rather
+ * than only after everything else.
  */
 const groups = [
   {
@@ -33,21 +40,60 @@ const groups = [
       lead="Rotherham's longest-serving piercer, working in the same room as the tattoo studio. Needle only, never a gun — a gun crushes tissue and cannot be properly sterilised."
     />
 
-    <div class="piercing__layout" data-reveal-group>
-      <div class="piercing__panel" data-reveal="up">
-        <dl class="piercing__groups" data-reveal-group>
-          {
-            groups.map((group) => (
-              <div class="piercing__group" data-reveal="up">
-                <dt class="eyebrow piercing__group-name">{group.name}</dt>
-                <dd class="piercing__group-items">{group.items}</dd>
-              </div>
-            ))
-          }
-        </dl>
+    {/* Row one — what we pierce and what goes in, beside the jewellery itself. */}
+    <div class="piercing__row" data-reveal-group>
+      <div class="piercing__col" data-reveal-group>
+        <div class="piercing__block" data-reveal="up">
+          <h3 class="piercing__title">What we pierce</h3>
+          <dl class="piercing__groups" data-reveal-group>
+            {
+              groups.map((group) => (
+                <div class="piercing__group" data-reveal="up">
+                  <dt class="eyebrow piercing__group-name">{group.name}</dt>
+                  <dd class="piercing__group-items">{group.items}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
 
-        <div class="piercing__notes">
-          <h3 class="piercing__notes-title">Prices</h3>
+        <div class="piercing__block" data-reveal="up">
+          <h3 class="piercing__title">Jewellery</h3>
+          <p class="piercing__copy">{piercing.jewellery}</p>
+        </div>
+
+        <div class="piercing__block" data-reveal="up">
+          <h3 class="piercing__title">Age and ID</h3>
+          <p class="piercing__copy">{piercingAgePolicy.copy}</p>
+          {
+            piercingAgePolicy.provisional && (
+              <Provisional note="piercing age policy to be confirmed by the studio" />
+            )
+          }
+        </div>
+      </div>
+
+      {/* "fade", not "scale": the panel is sticky, and a transform fights that. */}
+      <div class="piercing__media" data-reveal="fade">
+        <img
+          src="/media/piercing-jewellery.avif"
+          alt="Implant-grade titanium and gold body piercing jewellery laid out on a velvet tray"
+          width="1600"
+          height="2000"
+          loading="lazy"
+          decoding="async"
+          style="aspect-ratio: 4 / 5; width: 100%; object-fit: cover;"
+        />
+      </div>
+    </div>
+
+    {/* Row two — prices and prep, beside the tray they get laid out on. Mirrored
+        at desktop only; the copy stays first in the DOM so a phone reader is not
+        made to scroll past a photo to reach the price list. */}
+    <div class="piercing__row piercing__row--mirrored" data-reveal-group>
+      <div class="piercing__col" data-reveal-group>
+        <div class="piercing__block" data-reveal="up">
+          <h3 class="piercing__title">Prices</h3>
           <dl class="piercing__prices" data-reveal-group>
             {
               piercing.prices.map((price) => (
@@ -60,21 +106,10 @@ const groups = [
           </dl>
           <p class="eyebrow piercing__price-note">{piercing.priceNote}</p>
           {piercing.provisional && <Provisional note="indicative prices, not yet confirmed by the studio" />}
+        </div>
 
-          <h3 class="piercing__notes-title piercing__notes-title--spaced">Jewellery</h3>
-          <p class="piercing__copy">{piercing.jewellery}</p>
-
-          <h3 class="piercing__notes-title piercing__notes-title--spaced">Age and ID</h3>
-          <p class="piercing__copy">{piercingAgePolicy.copy}</p>
-          {
-            piercingAgePolicy.provisional && (
-              <Provisional note="piercing age policy to be confirmed by the studio" />
-            )
-          }
-
-          <h3 class="piercing__notes-title piercing__notes-title--spaced">
-            Before you come in
-          </h3>
+        <div class="piercing__block" data-reveal="up">
+          <h3 class="piercing__title">Before you come in</h3>
           <ul class="piercing__notes-list">
             <li>Eat something first. Most people who feel faint have skipped a meal.</li>
             <li>Bring photo ID.</li>
@@ -90,15 +125,15 @@ const groups = [
         </div>
       </div>
 
-      <div class="piercing__media" data-reveal="scale">
+      <div class="piercing__media" data-reveal="fade">
         <img
-          src="/media/piercing-jewellery.avif"
-          alt="High quality titanium and gold body piercing jewellery display"
-          width="1600"
-          height="2000"
+          src="/media/work/piercing-02.avif"
+          alt="Sterile piercing tray — sealed single-use needles, forceps, gloves and antiseptic laid out ready"
+          width="1200"
+          height="1600"
           loading="lazy"
           decoding="async"
-          style="aspect-ratio: 4 / 5; width: 100%; object-fit: cover;"
+          style="aspect-ratio: 3 / 4; width: 100%; object-fit: cover;"
         />
       </div>
     </div>
@@ -106,23 +141,83 @@ const groups = [
 </section>
 
 <style>
-  .piercing__layout {
+  /* ---- Rows -------------------------------------------------------------- */
+
+  .piercing__row {
     display: grid;
     grid-template-columns: 1fr;
-    gap: clamp(2rem, 5vw, 3.5rem);
+    gap: clamp(2rem, 5vw, 4rem);
     align-items: start;
   }
 
+  .piercing__row + .piercing__row {
+    margin-top: clamp(3rem, 7vw, 5.5rem);
+  }
+
   @media (min-width: 900px) {
-    .piercing__layout {
-      grid-template-columns: 1.3fr 0.7fr;
+    /* minmax(0, 1fr), not 1fr: a bare 1fr track has an *auto* minimum, so a wide
+       item's min-content size can force the track past the container and scroll
+       the whole page sideways. Same guard as the studio grid. */
+    .piercing__row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Explicit placement rather than `order`, so the mirroring is readable and
+       the DOM order stays the reading order on a phone. */
+    .piercing__row--mirrored > .piercing__media {
+      grid-area: 1 / 1;
+    }
+
+    .piercing__row--mirrored > .piercing__col {
+      grid-area: 1 / 2;
     }
   }
+
+  .piercing__block + .piercing__block {
+    margin-top: clamp(2rem, 4vw, 2.75rem);
+  }
+
+  .piercing__title {
+    font-size: var(--text-h4);
+    margin-bottom: 0.85rem;
+  }
+
+  .piercing__copy {
+    color: var(--color-ink-700);
+    font-size: var(--text-small);
+    max-width: 56ch;
+  }
+
+  /* ---- Media ------------------------------------------------------------- */
+
+  .piercing__media {
+    overflow: hidden;
+  }
+
+  /* The copy column is the taller of the two in both rows, so the photo tracks
+     the reader down instead of leaving a dead gap under itself. align-items:start
+     on the row is what gives it room to move. */
+  @media (min-width: 900px) {
+    .piercing__media {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
+  .piercing__media img {
+    display: block;
+    transition: transform 700ms var(--ease-out);
+  }
+
+  .piercing__media:hover img {
+    transform: scale(1.03);
+  }
+
+  /* ---- What we pierce ---------------------------------------------------- */
 
   .piercing__groups {
     display: grid;
     gap: 1.25rem;
-    margin-bottom: 2.5rem;
   }
 
   .piercing__group {
@@ -148,19 +243,6 @@ const groups = [
     transform: scaleX(1);
   }
 
-  .piercing__media {
-    overflow: hidden;
-  }
-
-  .piercing__media img {
-    display: block;
-    transition: transform 700ms var(--ease-out);
-  }
-
-  .piercing__media:hover img {
-    transform: scale(1.03);
-  }
-
   .piercing__group-name {
     color: var(--color-ember-dark);
     margin-bottom: 0.35rem;
@@ -171,27 +253,11 @@ const groups = [
     max-width: 48ch;
   }
 
-  .piercing__notes-title {
-    font-size: var(--text-h4);
-    margin-bottom: 0.85rem;
-  }
-
-  .piercing__notes-title--spaced {
-    margin-top: 2.25rem;
-  }
-
-  .piercing__copy {
-    color: var(--color-ink-700);
-    font-size: var(--text-small);
-    max-width: 56ch;
-  }
-
   /* ---- Price list -------------------------------------------------------- */
 
   .piercing__prices {
     display: grid;
     gap: 0;
-    max-width: 30rem;
   }
 
   .piercing__price {
@@ -225,6 +291,8 @@ const groups = [
     color: var(--color-stone);
   }
 
+  /* ---- Before you come in ------------------------------------------------ */
+
   .piercing__notes-list {
     display: grid;
     gap: 0.6rem;
@@ -234,5 +302,4 @@ const groups = [
     font-size: var(--text-small);
     max-width: 56ch;
   }
-
 </style>

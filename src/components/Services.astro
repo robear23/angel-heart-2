@@ -123,6 +123,31 @@ const services = [
     }
   }
 
+  /*
+   * Side by side, the two cards are independent columns, so a three-line title
+   * shunts its whole list out of step with the other one. Subgrid puts the photo,
+   * eyebrow, title and each of the four items on shared rows, so both columns
+   * step down together no matter how the copy wraps.
+   */
+  @supports (grid-template-rows: subgrid) {
+    @media (min-width: 900px) {
+      .services__grid {
+        row-gap: 0;
+      }
+
+      .services__card {
+        display: grid;
+        grid-template-rows: subgrid;
+        grid-row: span 7;
+      }
+
+      .services__list {
+        grid-template-rows: subgrid;
+        grid-row: span 4;
+      }
+    }
+  }
+
   .services__eyebrow {
     color: var(--color-ember);
     margin-top: 1.5rem;
