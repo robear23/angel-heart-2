@@ -66,8 +66,8 @@ appear.** Inconsistent NAP data actively damages local search ranking, and the f
 to get it wrong is to retype an address in a component. Don't — import it.
 
 ```ts
-BUSINESS.phoneDisplay   // "+44 1709 836009"  — what people read
-BUSINESS.phoneHref      // "+441709836009"    — tel: links and schema
+BUSINESS.phoneDisplay   // "01709 836009"   — what people read
+BUSINESS.phoneHref      // "01709836009"    — tel: links and schema
 BUSINESS.address.full   // the canonical one-liner
 ```
 

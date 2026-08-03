@@ -66,9 +66,9 @@ export const BUSINESS = {
   },
 
   /** Exactly as it should be read aloud and displayed. */
-  phoneDisplay: '+44 1709 836009',
-  /** E.164, for tel: hrefs and schema. */
-  phoneHref: '+441709836009',
+  phoneDisplay: '01709 836009',
+  /** E.164 / UK format, for tel: hrefs and schema. */
+  phoneHref: '01709836009',
 
   email: 'dave@angelhearttattoostudio.com',
 

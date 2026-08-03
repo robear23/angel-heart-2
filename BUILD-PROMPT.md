@@ -154,7 +154,7 @@ Create `src/styles/tokens.css` with the Angel Heart palette and wire it into
 ```
 Business:  Angel Heart Tattoo & Piercing Studio
 Artist:    Dave — Rotherham's longest-serving tattooist & piercer, 35+ years
-Phone:     +44 1709 836009          (tel:+441709836009)
+Phone:     01709 836009             (tel:01709836009)
 Email:     dave@angelhearttattoostudio.com
 Domain:    angelheartstudio.co.uk
 Address:   First floor, above Coral, 91 Middle Lane, Clifton, Rotherham, S65 3DG*
